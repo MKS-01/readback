@@ -22,7 +22,7 @@ and interaction decisions — this skill gives you the _concrete values_.
 |---|---|---|
 | **CLI** | Bun + Ink (React for terminals) | `src/cli/src/theme.ts` |
 | **Dashboard** | Vue 3 + Vite | `src/dashboard/src/styles.css` |
-| **Landing page** | Vanilla HTML/CSS/JS | `src/landing-page/style.css` |
+| **Landing page** | Vanilla HTML/CSS/JS | `sites/readback/style.css` in the `mksbrew` monorepo (not this repo — deployed at readback.mksbrew.dev) |
 
 The CLI's `theme.ts` is the origin — the web surfaces mirror its hex values
 into CSS custom properties. When a token changes, update all three.
@@ -271,7 +271,7 @@ When changing any visual element, verify consistency:
 When adding a **new token** (color, curve, size):
 1. Add to `theme.ts` (CLI source of truth)
 2. Add to `styles.css` (dashboard `:root`)
-3. Add to `style.css` (landing page `:root`)
+3. Add to `style.css` (landing page `:root`, in the `mksbrew` monorepo)
 4. Document in this skill
 
 ---
@@ -281,6 +281,8 @@ When adding a **new token** (color, curve, size):
 ```
 src/cli/src/theme.ts          ← origin
 src/dashboard/src/styles.css  ← CSS custom properties
-src/landing-page/style.css    ← CSS custom properties
 CLAUDE.md                     ← CLI section (Ghost palette description)
 ```
+
+The landing page (`sites/readback/style.css` in `mksbrew`) should also be
+updated to match, but that's a separate repo — out of scope here.

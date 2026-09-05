@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://mks-01.github.io/readback/">Landing page</a> ·
+  <a href="https://readback.mksbrew.dev">Landing page</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#latest-picks">Latest picks</a> ·
   <a href="#library-dashboard">Dashboard</a> ·

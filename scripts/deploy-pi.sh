@@ -76,7 +76,6 @@ rsync -az --delete \
     --exclude='src/cli' \
     --exclude='src/finetune' \
     --exclude='src/voice' \
-    --exclude='src/landing-page' \
     --exclude='src/dashboard/node_modules' \
     --exclude='src/dashboard/dist' \
     "$PROJECT_ROOT/" "${PI_USER}@${PI_HOST}:${PI_PATH}/"

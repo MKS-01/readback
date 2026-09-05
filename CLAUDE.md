@@ -95,15 +95,9 @@ readback/
 │                              # pick round-robin).
 │                              # Config in pyproject.toml; runnable on Linux (requirements-pi.txt subset).
 ├── .github/workflows/
-│   ├── ci.yml                # runs the pytest suite on push + PR, Python 3.10 + 3.12 on Ubuntu;
-│   │                          # installs requirements-pi.txt + pytest (NOT the package — csm-mlx/
-│   │                          # mlx won't install on Linux). JUnit summary on PRs via test-summary/action.
-│   └── pages.yml              # deploys src/landing-page/ to GitHub Pages — ONLY on
-│                              # push to main (i.e. after a PR merges) AND only when
-│                              # the page or one of its exact media files changed
-│                              # (narrow `paths`); job gated to main. Copies wordmark
-│                              # + CLI/dashboard shots + sample WAV from docs/media/.
-│                              # ⚠ new page media → add to BOTH `paths` + the cp list
+│   └── ci.yml                # runs the pytest suite on push + PR, Python 3.10 + 3.12 on Ubuntu;
+│                              # installs requirements-pi.txt + pytest (NOT the package — csm-mlx/
+│                              # mlx won't install on Linux). JUnit summary on PRs via test-summary/action.
 ├── docs/
 │   ├── ARCHITECTURE.md        # system-level view
 │   ├── SETUP.md               # end-to-end setup guide
@@ -119,8 +113,10 @@ readback/
     │                          # the active codeword reference)
     ├── design-system/         # shared design system — canonical source for the Ghost palette.
     │   ├── tokens/            # colors.css, typography.css, spacing.css, motion.css, base.css
-    │   │                      # Dashboard imports via @import; landing page inlines (deployed
-    │   │                      # standalone). CLI mirrors via theme.ts (Ink, no CSS).
+    │   │                      # Dashboard imports via @import; the landing page (now in the
+    │   │                      # mksbrew monorepo, deployed at readback.mksbrew.dev — no longer
+    │   │                      # in this repo) inlines the same values. CLI mirrors via theme.ts
+    │   │                      # (Ink, no CSS).
     │   ├── components/        # 9 React JSX specimen components (Badge, Button, PromptLine,
     │   │                      # SearchInput, SeekBar, WaveformPlayer, ReadCard, Wordmark,
     │   │                      # SectionHeader). Bundled into _ds_bundle.js.
@@ -135,15 +131,6 @@ readback/
     │                          # (search/sort/replay/delete past reads), NOT a /ws client.
     │                          # src/{App,api,styles}.* + components/; build → dist/ (gitignored),
     │                          # which server.py mounts at / when present. Tokens from design-system/.
-    ├── landing-page/          # static marketing site (mks-01.github.io/readback) —
-    │                          # index.html + style.css, vanilla inline JS (waveform
-    │                          # player, screenshot stepper w/ rAF progress bar, scroll
-    │                          # reveal + staggered Features). Tokens inlined (deployed
-    │                          # standalone); keep in sync with design-system/. Trimmed to hook+redirect:
-    │                          # hero · Hear it · See it work · Features · Dive-in (GitHub
-    │                          # links) — deep docs live in the repo, not duplicated here.
-    │                          # NOT a web client; media/ gitignored (preview of docs/media).
-    │                          # Deployed by pages.yml; refresh via the landing-page skill.
     ├── cli/                   # terminal client (Bun + Ink); sole /ws client
     │   ├── package.json       # readback-cli (version-synced); ink + ink-text-input
     │   ├── install.sh         # one-command build: bun compile → ~/.local/bin/readback-cli
@@ -738,8 +725,8 @@ readback/
   elapsed/total × totalCharWeight`; a word goes blue once its cumulative weight
   passes `target`). Web wrapping is CSS, so no manual line-splitting is needed
   (the CLI splits by hand only to dodge an ink ANSI-reset bug). Palette + fonts
-  (IBM Plex Mono / Martian Mono) lifted from `src/landing-page/style.css` — visually matches
-  the CLI + landing page. ⚠ Audio lives only on the Mac; the DB stores the
+  (IBM Plex Mono / Martian Mono) match the landing page (now in the mksbrew
+  monorepo, deployed at readback.mksbrew.dev). ⚠ Audio lives only on the Mac; the DB stores the
   absolute `audio_path` so the Pi host can unlink WAVs on delete — `scripts/sync-pi.sh`
   pushes WAVs + DB to Pi; audio is served from Pi's local copy.
 - **Motion** (`styles.css` + `App.vue` + `ReadCard.vue`): curves per the
