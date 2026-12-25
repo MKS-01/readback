@@ -1,4 +1,5 @@
 #if DEBUG
+import ReadbackKit
 import SwiftUI
 
 /// `Readback --snapshot <dir>` renders each screen to PNG and quits, so the
@@ -18,6 +19,30 @@ enum Snapshot {
                 model.screen = screen
                 model.showsTranscript = name == "transcript" || name == "now-late"
                 await render(model, at: name == "now-late" ? 0.9 : 0.4, to: out.appending(path: "\(name).png"))
+            }
+            let draft = ReadJob.Draft(source: "https://example.com/a-sample-post",
+                                      title: "Sample: a new post from the first feed", mode: "summary")
+            let picks = (1...3).map {
+                FeedPick(title: "Sample: a new post from feed \($0)", url: "https://example.com/\($0)", source: "example.com")
+            }
+            let states: [(String, AppModel.Screen, (AppModel) -> Void)] = [
+                ("add", .now, { $0.showsLinkRow = true }),
+                ("drag", .now, { $0.dragging = true }),
+                ("choose", .now, { $0.job.preview(.choosing(draft)) }),
+                ("making", .now, { $0.job.preview(.making(draft, phase: "synthesizing", fraction: 0.35)) }),
+                ("ready", .now, { model in if let read = model.reads.first { model.job.preview(.ready(read)) } }),
+                ("failed", .now, { $0.job.preview(.failed(draft, "The site did not return any article text.")) }),
+                ("not-a-link", .now, { $0.job.offer(nil) }),
+                ("feed-off", .feed, { $0.feed.preview(.off) }),
+                ("feed-list", .feed, { $0.feed.preview(.loaded(picks)) }),
+                ("feed-empty", .feed, { $0.feed.preview(.loaded([])) }),
+                ("feed-failed", .feed, { $0.feed.preview(.failed("Could not check your sites.")) }),
+            ]
+            for (name, screen, prepare) in states {
+                let model = AppModel()
+                model.screen = screen
+                prepare(model)
+                await render(model, at: 0.4, to: out.appending(path: "\(name).png"))
             }
             NSApp.terminate(nil)
         }

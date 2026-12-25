@@ -48,11 +48,11 @@ gotchas, and exact knobs.
   via **`csm-mlx`** on Metal, bf16, 24 kHz native. 2 built-in
   reading voices + clone-condition voices + optional LoRA fine-tuning. English-best.
 - **Server**: FastAPI + WebSocket (`/ws`) for live reads, plus a small REST
-  surface (config / models / read-library). Two server clients: the terminal CLI
-  (the sole `/ws` consumer) and the web dashboard (REST + static, served at `/`).
-  The Mac menu bar app (`src/mac/`) uses neither: it reads the library from disk.
-- **Terminal CLI**: Bun + TypeScript + Ink (React for CLIs) in `src/cli/` — the sole
-  client of the `/ws` protocol; `afplay` playback, macOS-only.
+  surface (config / models / read-library / feed). Server clients: the terminal
+  CLI and the Mac menu bar app (both `/ws`), and the web dashboard (REST +
+  static, served at `/`). The Mac app reads the library from disk.
+- **Terminal CLI**: Bun + TypeScript + Ink (React for CLIs) in `src/cli/`, a `/ws`
+  client; `afplay` playback, macOS-only.
 
 ## Project Structure
 
@@ -132,14 +132,15 @@ readback/
     │                          # (search/sort/replay/delete past reads), NOT a /ws client.
     │                          # src/{App,api,styles}.* + components/; build → dist/ (gitignored),
     │                          # which server.py mounts at / when present. Tokens from design-system/.
-    ├── mac/                   # SwiftUI menu bar app (macOS 26): library, player, delete;
+    ├── mac/                   # SwiftUI menu bar app (macOS 26): library, player, delete, new reads, feeds;
     │                          # no server needed; quitting stops any server. ./build.sh → build/Readback.app; `swift test`.
     │                          # Sources/ReadbackKit/{Models,Library,Playback,Server} (no UI, tested),
     │                          # Sources/Readback/{App,State,Theme,Views/…}. ⚠ Reads library.db
     │                          # directly, so a schema change in library.py must be mirrored in
-    │                          # LibraryStore.swift. Colours are mks-brew, not Ghost (see the
+    │                          # LibraryStore.swift. A `/ws` message change must be mirrored in
+    │                          # ServerMessage.swift. Colours are mks-brew, not Ghost (see the
     │                          # ghost-design-system skill). Debug: `--snapshot <dir>` renders screens.
-    ├── cli/                   # terminal client (Bun + Ink); sole /ws client
+    ├── cli/                   # terminal client (Bun + Ink); /ws client
     │   ├── package.json       # readback-cli (version-synced); ink + ink-text-input
     │   ├── install.sh         # one-command build: bun compile → ~/.local/bin/readback-cli
     │   └── src/               # index.tsx (boot + resize repaint), app.tsx (screen

@@ -8,6 +8,12 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Settings").foregroundStyle(Theme.dim)
+                Spacer()
+                ToolButtons(model: model)
+            }
+            .padding(.bottom, 14)
             VStack(alignment: .leading, spacing: 10) {
                 Text("Glass")
                 Slider(value: $glass, in: 0...1) { Text("Glass") }

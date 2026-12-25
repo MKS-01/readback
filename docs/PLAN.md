@@ -8,7 +8,9 @@ tracking. Each entry carries a date and a status (`proposed` / `in progress` /
 
 ## 2026-12-26 — Mac menu bar app and widget; Pi and dashboard to be deprecated
 
-**Status: in progress** — stage one (library and player) built in `src/mac/`.
+**Status: in progress** — library, player, new reads
+and feed picks built in `src/mac/`; widget, and removing the dashboard and Pi
+files, still to do.
 
 A SwiftUI menu bar app (`MenuBarExtra`) with a WidgetKit widget, in `src/mac/`,
 using `/ws` for new reads and `/api/feed` for picks. The CLI stays as it is.
@@ -33,11 +35,19 @@ WidgetKit allows first.
 **Deleting:** by hand only, one read at a time with a confirm step. A bulk
 "older than 30/90 days" delete was built and then removed.
 
-**While playing:** H1, a menu bar item with a live wave and time left; a click
+**While playing:** H1, a menu bar item. It first showed a live wave and the time
+left; both were removed, so the icon now never changes; a click
 opens a compact panel, with the transcript and library one click away. Reads are
 drawn as their title's initials, as there are no images. Turned down: notch
 islands (N1–N3, M1–M3, P1–P3, H2): macOS offers no Dynamic Island, and an
 overlay would cover menu items.
+
+**No title bar:** the wordmark row took too much of a small panel, so its
+buttons sit on each screen's first line.
+
+**New reads:** the server starts only when asked (Read it, or Start on the feed
+list), since loading it costs gigabytes. Every failure has its own message and a
+way out.
 
 **Order:** design mockups → menu bar library and player → new reads and feed
 picks → widget → remove the dashboard and Pi files (`deploy-pi.sh`,

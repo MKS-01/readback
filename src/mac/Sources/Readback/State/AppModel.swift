@@ -10,7 +10,7 @@ final class AppModel {
         case unreadable(String)
     }
 
-    enum Screen { case now, library, settings }
+    enum Screen { case now, library, feed, settings }
 
     private(set) var library = Library.loaded([])
     private(set) var current: Read?
@@ -24,7 +24,13 @@ final class AppModel {
     var searchFocused = false
     /// Set by ⌘F.
     var wantsSearch = false
+    /// True while a link is being dragged over the window.
+    var dragging = false
+    /// The link row stays out of the way until + is pressed.
+    var showsLinkRow = false
     let player = Player()
+    let job = ReadJob()
+    let feed = FeedList()
     private let mediaKeys = MediaKeys()
     @ObservationIgnored private var peaksTask: Task<Void, Never>?
 
@@ -75,6 +81,38 @@ final class AppModel {
         let bundled = Bundle.main.object(forInfoDictionaryKey: "RBLibraryDir") as? String
         self.folder = folder ?? URL(filePath: saved ?? bundled ?? "")
         reload()
+        job.offered = { [weak self] in self?.showsLinkRow = false }
+        job.finished = { [weak self] file in
+            guard let self else { return nil }
+            reload()
+            // A finished pick retires from the list.
+            Task { await feed.load() }
+            return reads.first { $0.audioURL.lastPathComponent == file }
+        }
+    }
+
+    func paste() {
+        let board = NSPasteboard.general
+        if let url = (board.readObjects(forClasses: [NSURL.self]) as? [URL])?.first, url.isFileURL {
+            offer(LinkInput.source(from: url))
+        } else {
+            offer(board.string(forType: .string).flatMap { LinkInput.source(from: $0) })
+        }
+    }
+
+    func drop(_ urls: [URL]) {
+        offer(urls.first.flatMap { LinkInput.source(from: $0) })
+    }
+
+    private func offer(_ source: String?) {
+        job.offer(source)
+        // Settings has no room for the card.
+        if screen == .settings { screen = .now }
+    }
+
+    /// Picks are a briefing list, so they read as summaries, like the CLI's.
+    func choose(_ pick: FeedPick) {
+        job.offer(pick.url, title: pick.title, mode: "summary")
     }
 
     func reload() {

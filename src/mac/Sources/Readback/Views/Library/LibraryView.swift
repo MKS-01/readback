@@ -40,12 +40,15 @@ struct LibraryView: View {
 
     private var search: some View {
         HStack(spacing: 8) {
+        HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").foregroundStyle(Theme.dim)
             TextField("Search \(model.reads.count) reads", text: $model.query).textFieldStyle(.plain).focused($searching)
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
         .background(Theme.raised, in: .rect(cornerRadius: Theme.radius))
         .overlay { RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.hairline) }
-        .padding(.horizontal, Theme.inset).padding(.vertical, 12)
+        ToolButtons(model: model)
+        }
+        .padding([.horizontal, .top], Theme.inset).padding(.bottom, 12)
     }
 }

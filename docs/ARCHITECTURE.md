@@ -11,10 +11,10 @@ A fully **on-device**, terminal-first article reader. You hand the CLI a source 
 a URL, an image, or a folder/glob of book scans; the server extracts the text,
 optionally summarizes it with a local LLM, synthesizes the whole thing offline
 with CSM-1B, and hands back an audio file the CLI plays via `afplay`. One server
-process (`readback`) with two clients: the **terminal CLI** (`src/cli/`, Bun +
-Ink, macOS) drives *live* reads over a WebSocket, and the **web dashboard**
-(`src/dashboard/`, Vue 3) replays *past* reads over plain REST. A third reader, the
-Mac menu bar app (`src/mac/`), reads the library from disk without the server.
+process (`readback`) with three clients: the **terminal CLI** (`src/cli/`, Bun +
+Ink, macOS) and the **Mac menu bar app** (`src/mac/`) drive *live* reads over a
+WebSocket, and the **web dashboard** (`src/dashboard/`, Vue 3) replays *past*
+reads over plain REST. The Mac app plays past reads straight from disk.
 
 ```
 URL · image · scans ─▶ extract ─▶ [summary] ─▶ chunk ─▶ TTS (offline) ─▶ WAV ─▶ afplay
@@ -215,7 +215,7 @@ written back to `config.yaml`.
   - `done.timings` = `{model_load?, fetch, summarize, synthesize, write, total}`
     in seconds (1 dp) — server-side instrumentation the CLI shows as
     "Xs to generate".
-- **Terminal client** (`src/cli/`) — Bun + TypeScript + Ink; the sole consumer
+- **Terminal client** (`src/cli/`) — Bun + TypeScript + Ink; a consumer
   of the WS protocol. It health-checks `/api/config`, fetches `/api/models` for
   its `/model` picker, auto-spawns `readback` when no server is running (and
   kills it on exit only if it spawned it), and plays the finished WAV through
@@ -225,11 +225,13 @@ written back to `config.yaml`.
   client that speaks **REST only** (not WS): lists/searches/sorts the read
   library, replays each WAV via an HTML5 `<audio>`, and can delete reads. Built
   to static files (served by the server at `/`, or by a Pi host — see §7).
-- **Mac menu bar app** (`src/mac/`) — SwiftUI, macOS 26. Not a server client:
+- **Mac menu bar app** (`src/mac/`) — SwiftUI, macOS 26. Library and playback need no server:
   it works on `library.db` and the WAVs on disk, so it works with the server off.
-  It lists, searches, plays and deletes (mirroring `Library.delete`); it cannot
-  make reads. Quitting it ends any running readback server to free the models.
+  It lists, searches, plays and deletes (mirroring `Library.delete`).
   A schema change in `library.py` must be mirrored in `LibraryStore.swift`.
+  For new reads it sends the same `read` / `cancel` messages over `/ws` as the
+  CLI, and reads `/api/config` and `/api/feed`, attaching to a running server or
+  starting `.venv`'s. Quitting the app stops any readback server, to free the models.
 
 ## 7. Pi deployment (`scripts/`)
 

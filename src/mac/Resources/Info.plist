@@ -11,5 +11,7 @@
     <key>LSUIElement</key><true/>
     <key>ATSApplicationFontsPath</key><string>Fonts</string>
     <key>RBLibraryDir</key><string></string>
+    <key>RBRepoDir</key><string></string>
+    <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict>
 </plist>

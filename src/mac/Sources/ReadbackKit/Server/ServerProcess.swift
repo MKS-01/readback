@@ -1,3 +1,10 @@
+/// The line of a failed start that says why, rather than the shutdown chatter.
+public func startupError(inLog log: String) -> String {
+    let lines = log.split(separator: "\n")
+    let cause = lines.last { $0.contains("ERROR") || $0.contains("Error:") || $0.contains("Errno") }
+    return cause.map(String.init) ?? lines.suffix(2).joined(separator: "\n")
+}
+
 /// Finds readback servers in `ps -axo pid=,command=` output. The models live in
 /// the server process, so ending it is what frees their memory.
 public func serverPIDs(inProcessList list: String) -> [Int32] {

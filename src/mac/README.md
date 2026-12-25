@@ -1,7 +1,7 @@
 # readback for Mac
 
-A menu bar app that lists, plays and deletes your saved reads. While one plays,
-the menu bar shows a live wave and the time left; click it for the controls.
+A menu bar app that lists, plays and deletes your saved reads. Its menu bar icon
+never changes; click it for the controls.
 Reads are drawn as their title's initials. It works on
 `library.db` and the audio files straight from disk, so the server doesn't need
 to be running. **Quitting the app stops any readback server**, including one the
@@ -16,7 +16,15 @@ open build/Readback.app
 swift test                 # library and transcript logic
 ```
 
-Requires macOS 26. New reads still come from `readback-cli`.
+Requires macOS 26.
+
+**New reads:** press ⌘V, drop a link, page photo or folder, or press **+**, pick Summary or
+Full and a voice, then **Read it**. The app uses the server on port 8000, or
+starts one from this repo's `.venv` (run `scripts/setup.sh` first). The radio
+waves button lists new posts from `reader.feeds`; 1–9 picks one.
+
+To test against a throwaway server, use a debug build:
+`Readback --try-read <link> -serverPort 8765 -serverConfig <config.yaml> -tryFolder <library>`.
 
 Fonts: IBM Plex Mono and Martian Mono, under the SIL Open Font License
 (`Resources/Fonts/`).

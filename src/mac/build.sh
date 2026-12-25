@@ -17,5 +17,6 @@ VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/pyproject.toml")"
 plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"
 # The server's default library sits beside the repo; Settings can point elsewhere.
 plutil -replace RBLibraryDir -string "$(dirname "$ROOT")/readback-audio-db" "$APP/Contents/Info.plist"
+plutil -replace RBRepoDir -string "$ROOT" "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP"
 echo "Built $PWD/$APP"

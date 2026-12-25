@@ -70,7 +70,8 @@ posts now.
 
 ## Mac menu bar app
 
-Lists and plays your saved reads from the menu bar, without the server running.
+Plays your saved reads from the menu bar and makes new ones: press ⌘V, drop a
+link, or press +. Playing needs no server; the app starts one for new reads.
 Needs macOS 26: `src/mac/build.sh`, then `open src/mac/build/Readback.app`.
 
 ## Dashboard

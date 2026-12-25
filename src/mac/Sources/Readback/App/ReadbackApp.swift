@@ -12,10 +12,8 @@ struct ReadbackApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra {
+        MenuBarExtra("readback", systemImage: "waveform") {
             RootView(model: model)
-        } label: {
-            MenuBarLabel(model: model)
         }
         .menuBarExtraStyle(.window)
     }
@@ -25,12 +23,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
         #if DEBUG
+        TryRead.runIfRequested()
         Snapshot.runIfRequested()
         #endif
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         // A snapshot run must not end a server someone is using.
-        if !CommandLine.arguments.contains("--snapshot") { ServerControl.stopAll() }
+        let checks = ["--snapshot", "--try-read"]
+        if !CommandLine.arguments.contains(where: checks.contains) { ServerControl.stopAll() }
     }
 }
