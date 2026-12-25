@@ -13,10 +13,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square" alt="MIT License"></a>
 </p>
 
-<p align="center">
-  <img src="docs/media/cli-player.png" alt="The readback terminal player: title, progress bar, and a transcript highlighted in blue up to the word being spoken" width="640">
-</p>
-
 Paste a link, or pick a new post from the blogs you follow. readback extracts the text, summarises it if you ask,
 and reads it to you in the terminal. Every read is saved, so you can replay it later.
 
