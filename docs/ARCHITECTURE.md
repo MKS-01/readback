@@ -230,7 +230,7 @@ written back to `config.yaml`.
   It lists, searches, plays and deletes (mirroring `Library.delete`).
   A schema change in `library.py` must be mirrored in `LibraryStore.swift`.
   For new reads it sends the same `read` / `cancel` messages over `/ws` as the
-  CLI, and reads `/api/config` and `/api/feed`, attaching to a running server or
+  CLI, and reads `/api/config`, `/api/feed` and `/api/voices/{voice}/sample`, attaching to a running server or
   starting `.venv`'s. Quitting the app stops any readback server, to free the models.
 
 ## 7. Pi deployment (`scripts/`)

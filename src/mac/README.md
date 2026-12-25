@@ -18,6 +18,8 @@ swift test                 # library and transcript logic
 
 Requires macOS 26.
 
+**Voices:** Settings picks the voice for new reads and plays a sample of each.
+
 **New reads:** press ⌘V, drop a link, page photo or folder, or press **+**, pick Summary or
 Full and a voice, then **Read it**. The app uses the server on port 8000, or
 starts one from this repo's `.venv` (run `scripts/setup.sh` first). The radio

@@ -34,6 +34,7 @@ exposed over REST for the web dashboard (src/dashboard):
   DELETE /api/library/{id}                     # remove the row + its WAV
 
 Feed picks (the CLI's numbered "what's new" list, from `reader.feeds`):
+  GET    /api/voices/{voice}/sample            # the voice's reference clip (WAV)
   GET    /api/feed?limit=3&refresh=0           # {items:[{title,url,source,
                                                #   published}], count} — crawled
                                                # live, TTL-cached; refresh=1 forces
@@ -52,6 +53,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from readback.config import Config
@@ -65,7 +67,7 @@ from readback.pipeline.feeds import FeedCache, pick_key
 from readback.pipeline.tones import tone_for
 from readback.pipeline.speak import synthesize_article, write_wav
 from readback.pipeline.summarize import summarize_article
-from readback.tts.csm_engine import voices_for
+from readback.tts.csm_engine import sample_path_for, voices_for
 from readback.tts.synthesizer import Synthesizer
 
 # The built Vue dashboard (src/dashboard/dist), if present. Mounted at / so the
@@ -368,6 +370,18 @@ def create_app(cfg: Optional[Config] = None) -> FastAPI:
             "audio_dir": str(out_dir),   # where WAVs live (CLI same-machine shortcut)
             "feed_picks": cfg.reader.feed_picks if cfg.reader.feeds else 0,
         }
+
+    @app.get("/api/voices/{voice}/sample")
+    async def api_voice_sample(voice: str):
+        """The reference clip behind a voice, so a client can preview it."""
+        try:
+            path = await asyncio.to_thread(sample_path_for, cfg.tts.csm, voice)
+        except Exception:
+            log.exception("voice sample unavailable")
+            path = None
+        if path is None or not Path(path).is_file():
+            raise HTTPException(status_code=404, detail="No sample for that voice.")
+        return FileResponse(path, media_type="audio/wav")
 
     @app.get("/api/feed")
     async def api_feed(limit: int = 0, refresh: int = 0):

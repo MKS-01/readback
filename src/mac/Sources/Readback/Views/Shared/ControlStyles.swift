@@ -15,7 +15,7 @@ extension ButtonStyle where Self == PressStyle {
     static var press: PressStyle { PressStyle() }
 }
 
-/// A square control with an 8px radius; filled while it is the active one.
+/// A bare icon in a square hit area; filled while it is the active one.
 struct IconButton: View {
     let icon: String
     let label: String
@@ -27,14 +27,10 @@ struct IconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: size * 0.42, weight: .semibold))
+                .font(.system(size: size * 0.46, weight: .medium))
                 .foregroundStyle(filled ? Theme.canvas : tint)
                 .frame(width: size, height: size)
                 .background(filled ? Theme.accent : .clear, in: .rect(cornerRadius: Theme.radius))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Theme.radius)
-                        .stroke(tint == Theme.accent ? Theme.accent : Theme.hairline)
-                }
                 .contentShape(.rect)
         }
         .buttonStyle(.press)

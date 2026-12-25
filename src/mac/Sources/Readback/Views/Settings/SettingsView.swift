@@ -13,30 +13,30 @@ struct SettingsView: View {
                 Spacer()
                 ToolButtons(model: model)
             }
-            .padding(.bottom, 14)
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Glass")
-                Slider(value: $glass, in: 0...1) { Text("Glass") }
+            .padding(.bottom, 8)
+
+            row("Glass") {
+                Slider(value: $glass, in: 0...1) { Text("Glass, solid to clear") }
                     .labelsHidden()
                     .tint(Theme.accent)
+                    .frame(width: 190)
                     .disabled(reduceTransparency)
-                HStack {
-                    Text("Solid"); Spacer(); Text("Frosted"); Spacer(); Text("Clear")
-                }
-                .font(Theme.mono(11)).foregroundStyle(Theme.dim)
-                Text(reduceTransparency ? "Solid while Reduce Transparency is on in macOS."
-                     : "Solid when macOS Reduce Transparency is on.")
-                    .font(Theme.mono(11)).foregroundStyle(Theme.dim)
+                    .help("Solid to clear")
             }
-            .padding(.bottom, 16)
-
+            if reduceTransparency {
+                Text("Solid while Reduce Transparency is on in macOS.")
+                    .font(Theme.mono(11)).foregroundStyle(Theme.dim).padding(.bottom, 10)
+            }
             row("Speed") { SpeedMenu(player: model.player) }
+            VoiceList(model: model)
+                .padding(.vertical, 12)
+                .overlay(alignment: .top) { divider }
             row("Library folder") {
                 Button(model.folder.lastPathComponent, action: model.chooseFolder)
                     .buttonStyle(.press).foregroundStyle(Theme.accent)
                     .help(model.folder.path(percentEncoded: false))
             }
-            row(serverRunning ? "Server and models" : "Server off") {
+            row("Server and models") {
                 if serverRunning {
                     Button("Stop") {
                         ServerControl.stopAll()
@@ -44,20 +44,44 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.press).foregroundStyle(Theme.accent)
                     .help("Frees the memory the models use")
+                } else {
+                    Text("Off").foregroundStyle(Theme.dim)
                 }
             }
-            row("") {
-                Button("Quit readback") { NSApp.terminate(nil) }
-                    .buttonStyle(.press).foregroundStyle(Theme.accent)
+            keys
+            Button { NSApp.terminate(nil) } label: {
+                Text("Quit readback").foregroundStyle(Theme.accent)
+                    .frame(maxWidth: .infinity, minHeight: 32)
+                    .contentShape(.rect)
             }
+            .buttonStyle(.press)
+            .overlay(alignment: .top) { divider }
         }
         .padding(Theme.inset)
-        .frame(maxHeight: .infinity, alignment: .top)
         .onAppear { serverRunning = ServerControl.isRunning }
-        Text("Space play · ← → 5 s · ⌘← → read · ⌘F library · media keys")
-            .font(Theme.mono(10)).foregroundStyle(Theme.dim)
-            .padding(.bottom, 10)
+        .onChange(of: model.preview.loading) { serverRunning = ServerControl.isRunning }
+        .onDisappear { model.preview.stop() }
     }
+
+    private var keys: some View {
+        Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
+            GridRow { key("space", "play"); key("⌘← ⌘→", "read") }
+            GridRow { key("← →", "5 seconds"); key("⌘F", "search") }
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { divider }
+    }
+
+    private func key(_ key: String, _ what: String) -> some View {
+        HStack(spacing: 8) {
+            Text(key).frame(width: 52, alignment: .leading)
+            Text(what).foregroundStyle(Theme.dim).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(Theme.mono(11))
+    }
+
+    private var divider: some View { Rectangle().fill(Theme.hairline).frame(height: 1) }
 
     private func row(_ name: String, @ViewBuilder value: () -> some View) -> some View {
         HStack {
@@ -65,7 +89,8 @@ struct SettingsView: View {
             Spacer()
             value()
         }
-        .padding(.vertical, 12)
-        .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 1) }
+        .frame(minHeight: 20)
+        .padding(.vertical, 11)
+        .overlay(alignment: .top) { divider }
     }
 }

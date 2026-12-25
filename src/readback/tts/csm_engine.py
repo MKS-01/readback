@@ -39,6 +39,20 @@ def voices_for(cfg: CsmTTSConfig) -> tuple[tuple[str, str], ...]:
     clips from `cfg.voices`. Used by both the engine and the server's voice picker."""
     return SUPPORTED_VOICES + tuple((v.name, v.label) for v in cfg.voices)
 
+def sample_path_for(cfg: CsmTTSConfig, voice: str) -> str | None:
+    """The clip a voice is conditioned on, for previews. None for an unknown voice.
+
+    Built-in prompts come from the HuggingFace cache (downloaded if missing)."""
+    for custom in cfg.voices:
+        if custom.name == voice:
+            return str(custom.wav)
+    if voice not in _PROMPTS:
+        return None
+    from huggingface_hub import hf_hub_download
+
+    return hf_hub_download(_HF_PROMPT_REPO, _PROMPTS[voice][0])
+
+
 _SAMPLE_RATE = 24000  # CSM/Mimi native rate — matches the WS Float32 contract.
 _HF_REPO = "senstella/csm-1b-mlx"
 _HF_FILE = "ckpt.safetensors"

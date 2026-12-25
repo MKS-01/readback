@@ -31,6 +31,7 @@ final class AppModel {
     let player = Player()
     let job = ReadJob()
     let feed = FeedList()
+    let preview = VoicePreview()
     private let mediaKeys = MediaKeys()
     @ObservationIgnored private var peaksTask: Task<Void, Never>?
 

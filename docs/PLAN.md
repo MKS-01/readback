@@ -42,6 +42,10 @@ drawn as their title's initials, as there are no images. Turned down: notch
 islands (N1–N3, M1–M3, P1–P3, H2): macOS offers no Dynamic Island, and an
 overlay would cover menu items.
 
+**Voice samples:** Settings plays the clip each voice is conditioned on, from
+a new `GET /api/voices/{voice}/sample`; the app keeps a copy so hearing it
+again needs no server.
+
 **No title bar:** the wordmark row took too much of a small panel, so its
 buttons sit on each screen's first line.
 

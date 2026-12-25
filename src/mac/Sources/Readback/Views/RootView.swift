@@ -43,9 +43,10 @@ struct RootView: View {
         .padding([.horizontal, .top], Theme.inset)
     }
 
-    /// Now playing is a small panel; everything else gets the full window.
+    /// Now playing and settings fit their content; lists get the full window.
     private var isCompact: Bool {
-        model.screen == .now && !model.showsTranscript && model.current != nil && !model.reads.isEmpty
+        // Settings is as tall as its rows; a fixed height left a gap under them.
+        model.screen == .settings || model.screen == .now && !model.showsTranscript && model.current != nil && !model.reads.isEmpty
     }
 
     /// Screens with no first line of their own get the buttons in a corner.

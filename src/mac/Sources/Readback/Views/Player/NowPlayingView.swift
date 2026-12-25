@@ -36,8 +36,12 @@ struct NowPlayingView: View {
                 Text(read.title).font(Theme.mono(13, bold: true)).lineLimit(model.showsTranscript ? 3 : 2)
                 Spacer(minLength: 0)
                 HStack(spacing: 6) {
-                    Text("\(read.source) · \(read.mode)")
-                        .font(Theme.mono(11)).foregroundStyle(Theme.dim).lineLimit(1)
+                    // A long site name drops the mode rather than cutting off.
+                    ViewThatFits(in: .horizontal) {
+                        Text("\(read.source) · \(read.mode)").fixedSize()
+                        Text(read.source).lineLimit(1)
+                    }
+                    .font(Theme.mono(11)).foregroundStyle(Theme.dim)
                     Spacer(minLength: 0)
                     ToolButtons(model: model)
                 }
