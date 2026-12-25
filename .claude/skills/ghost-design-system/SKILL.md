@@ -72,6 +72,20 @@ into CSS custom properties. When a token changes, update all three.
 
 ---
 
+### Mac app exception: mks-brew colours with light glass
+
+The Mac menu bar app (`src/mac/`, tokens in `Theme/Theme.swift`) and its planned
+widget do not use the Ghost
+colours below. Canvas `#131315`, raised strip white at 5.5%, hairline white at
+9%, text `#ededef`, secondary `#9a9aa4`, accent `#4da3ff`. Fonts are unchanged.
+Default glass is the canvas colour at about 82% over the menu bar window's own
+blur material, with a faint top sheen and a bright top edge; the user can slide it to Solid or Clear, and
+Reduce Transparency forces Solid. Reads have no images: artwork is the title's initials in accent blue on
+the raised grey, the same for every read, with no per-title colours. Errors are `#ff5d5d`, as in Ghost. List rows are roomy: about 13px above and
+below, 5px between title and metadata. CLI and web surfaces stay Ghost.
+
+---
+
 ## Typography
 
 ### Font stack

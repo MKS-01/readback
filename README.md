@@ -68,6 +68,11 @@ Press a number to hear that post as a summary. Picks take turns between your sit
 off the list. Sites without RSS work too: readback reads the links on the blog's index page. `/feed` checks for new
 posts now.
 
+## Mac menu bar app
+
+Lists and plays your saved reads from the menu bar, without the server running.
+Needs macOS 26: `src/mac/build.sh`, then `open src/mac/build/Readback.app`.
+
 ## Dashboard
 
 With the server running, open `http://127.0.0.1:8000` to search, sort, replay and delete past reads.

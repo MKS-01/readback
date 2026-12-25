@@ -13,7 +13,8 @@ optionally summarizes it with a local LLM, synthesizes the whole thing offline
 with CSM-1B, and hands back an audio file the CLI plays via `afplay`. One server
 process (`readback`) with two clients: the **terminal CLI** (`src/cli/`, Bun +
 Ink, macOS) drives *live* reads over a WebSocket, and the **web dashboard**
-(`src/dashboard/`, Vue 3) replays *past* reads over plain REST.
+(`src/dashboard/`, Vue 3) replays *past* reads over plain REST. A third reader, the
+Mac menu bar app (`src/mac/`), reads the library from disk without the server.
 
 ```
 URL · image · scans ─▶ extract ─▶ [summary] ─▶ chunk ─▶ TTS (offline) ─▶ WAV ─▶ afplay
@@ -224,6 +225,11 @@ written back to `config.yaml`.
   client that speaks **REST only** (not WS): lists/searches/sorts the read
   library, replays each WAV via an HTML5 `<audio>`, and can delete reads. Built
   to static files (served by the server at `/`, or by a Pi host — see §7).
+- **Mac menu bar app** (`src/mac/`) — SwiftUI, macOS 26. Not a server client:
+  it works on `library.db` and the WAVs on disk, so it works with the server off.
+  It lists, searches, plays and deletes (mirroring `Library.delete`); it cannot
+  make reads. Quitting it ends any running readback server to free the models.
+  A schema change in `library.py` must be mirrored in `LibraryStore.swift`.
 
 ## 7. Pi deployment (`scripts/`)
 
