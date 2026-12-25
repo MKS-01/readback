@@ -22,7 +22,7 @@ and interaction decisions — this skill gives you the _concrete values_.
 |---|---|---|
 | **CLI** | Bun + Ink (React for terminals) | `src/cli/src/theme.ts` |
 | **Dashboard** | Vue 3 + Vite | `src/dashboard/src/styles.css` |
-| **Landing page** | Vanilla HTML/CSS/JS | `sites/readback/style.css` in the `mksbrew` monorepo (not this repo — deployed at readback.mksbrew.dev) |
+| **Landing page** | Vanilla HTML/CSS/JS | `shared/project.css` and `sites/readback/index.html` in the `mksbrew` monorepo (not this repo — deployed at mksbrew.dev/hacks/readback/) |
 
 The CLI's `theme.ts` is the origin — the web surfaces mirror its hex values
 into CSS custom properties. When a token changes, update all three.

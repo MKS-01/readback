@@ -11,7 +11,7 @@ maps them to the right `docs/media/` slots.
 
 ⚠ The landing page (`src/landing-page/`, deployed via `pages.yml`) moved out of
 this repo in Sep 2026 — it now lives in the `mksbrew` monorepo and is deployed
-from there at `readback.mksbrew.dev`. `docs/media/` in THIS repo only feeds
+from there at `mksbrew.dev/hacks/readback/`. `docs/media/` in THIS repo only feeds
 README.md / `src/cli/README.md` / `src/dashboard/README.md` now. If a
 screenshot also needs to change on the landing page, that's a separate update
 in the `mksbrew` repo, out of scope for this skill.
@@ -121,7 +121,7 @@ git commit -m "docs(media): refresh screenshots for <what changed>"
 | `cli-home.png` | README | 640px | Input screen |
 | `cli-model.png` | `src/cli/README.md` | 640px | `/model` list |
 | `cli-player.png` | README (hero) | 640px | Player + transcript |
-| `dashboard.png` | README, `src/dashboard/README.md` | 720px | Library with inline player |
+| `dashboard.png` | `src/dashboard/README.md` | 720px | Library with inline player |
 | `dashboard-mobile.jpg` | README | 260px | Mobile viewport |
 | `server-mobile.jpg` | README | 260px | PiZoW monitor |
 | `dashboard-plan.png` | — | — | Legacy, not referenced |

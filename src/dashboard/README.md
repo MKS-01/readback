@@ -55,8 +55,7 @@ readback           # then open http://127.0.0.1:8000/
 | `DELETE /api/library/{id}` | remove the row + its WAV |
 | `GET /audio/{filename}` | the WAV (HTML5 `<audio>` playback) |
 
-## Deploy (later)
+## Deploy
 
-The Pi (`github.com/MKS-01/pizow`) can serve `dist/` via nginx and proxy `/api`
-+ `/audio` to the Mac, which stays the LLM + TTS + audio host. Out of scope for
-now — the local setup serves everything from the one FastAPI process.
+To host the dashboard and saved reads on a Raspberry Pi, see
+[Raspberry Pi in the setup guide](../../docs/SETUP.md#raspberry-pi).

@@ -57,7 +57,7 @@ gotchas, and exact knobs.
 
 ```
 readback/
-├── pyproject.toml             # v4.4.0; csm-mlx (git dep) + mlx-lm + mlx-vlm + trafilatura + fastapi
+├── pyproject.toml             # csm-mlx (git dep) + mlx-lm + mlx-vlm + trafilatura + fastapi
 ├── config.example.yaml        # the TEMPLATE that ships in git: llm / tts.csm / reader blocks
 ├── config.yaml                # ⚠ GITIGNORED — the user's own copy (setup.sh cp's the
 │                              # example on first run and never overwrites it).
@@ -87,7 +87,7 @@ readback/
 │                              # --full forces a full sync (with --delete to clean orphans on Pi).
 │                              # SSH keep-alive flags prevent drop on large transfers over Wi-Fi.
 ├── README.md                  # user-facing (GitHub landing; stays at root)
-├── tests/                     # 79 pytest cases — PURE LOGIC only (no MLX/CSM/GPU): chunking,
+├── tests/                     # pytest cases — PURE LOGIC only (no MLX/CSM/GPU): chunking,
 │                              # silence-tidy, fade-out, extract scrub, library + cache, think-stripper,
 │                              # tones, map-reduce batching, summary trim, batched-synth
 │                              # drive loop (order/progress/cancel/retry/fallback),
@@ -102,7 +102,7 @@ readback/
 │   ├── ARCHITECTURE.md        # system-level view
 │   ├── SETUP.md               # end-to-end setup guide
 │   ├── PLAN.md                # planning history (newest entry on top)
-│   └── media/                 # README screenshots + sample WAV + wordmark.png
+│   └── media/                 # README screenshots, how-it-works.svg, wordmark.png
 │                              # (brand banner; regen: make_wordmark.py — keep in
 │                              # sync with the CLI banner in Header.tsx)
 │
@@ -114,7 +114,7 @@ readback/
     ├── design-system/         # shared design system — canonical source for the Ghost palette.
     │   ├── tokens/            # colors.css, typography.css, spacing.css, motion.css, base.css
     │   │                      # Dashboard imports via @import; the landing page (now in the
-    │   │                      # mksbrew monorepo, deployed at readback.mksbrew.dev — no longer
+    │   │                      # mksbrew monorepo, deployed at mksbrew.dev/hacks/readback/ — no longer
     │   │                      # in this repo) inlines the same values. CLI mirrors via theme.ts
     │   │                      # (Ink, no CSS).
     │   ├── components/        # 9 React JSX specimen components (Badge, Button, PromptLine,
@@ -726,7 +726,7 @@ readback/
   passes `target`). Web wrapping is CSS, so no manual line-splitting is needed
   (the CLI splits by hand only to dodge an ink ANSI-reset bug). Palette + fonts
   (IBM Plex Mono / Martian Mono) match the landing page (now in the mksbrew
-  monorepo, deployed at readback.mksbrew.dev). ⚠ Audio lives only on the Mac; the DB stores the
+  monorepo, deployed at mksbrew.dev/hacks/readback/). ⚠ Audio lives only on the Mac; the DB stores the
   absolute `audio_path` so the Pi host can unlink WAVs on delete — `scripts/sync-pi.sh`
   pushes WAVs + DB to Pi; audio is served from Pi's local copy.
 - **Motion** (`styles.css` + `App.vue` + `ReadCard.vue`): curves per the

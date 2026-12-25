@@ -1,4 +1,4 @@
-# Architecture — readback (v4.4.0)
+# Architecture — readback
 
 How the pieces fit together and why. System-level companion to
 [CLAUDE.md](../CLAUDE.md) (implementation notes, gotchas, exact knobs) and
@@ -252,7 +252,7 @@ Raspberry Pi can serve as a network-accessible replay host:
 - **Config on Pi** — `config.pi.example.yaml` is copied to `config.yaml` on
   first deploy only. Uses the same relative reader paths as Mac; no voices
   section (wav files aren't synced). Pi config edits survive redeployment.
-- **Port** — Pi defaults to `:8090`; set `PI_PORT` in `.env` to change.
+- **Port** — Pi defaults to `:8080`; set `PI_PORT` in `.env` to change.
 
 ## 8. Entry point (`src/readback/__main__.py`)
 
