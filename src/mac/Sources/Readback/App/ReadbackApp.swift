@@ -1,3 +1,4 @@
+import ReadbackKit
 import SwiftUI
 
 @main
@@ -12,8 +13,10 @@ struct ReadbackApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("readback", systemImage: "waveform") {
+        MenuBarExtra {
             RootView(model: model)
+        } label: {
+            Image(nsImage: Wave.menuBar)
         }
         .menuBarExtraStyle(.window)
     }

@@ -11,6 +11,7 @@ let package = Package(
             dependencies: ["ReadbackKit"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
+        .executableTarget(name: "MakeIcon", dependencies: ["ReadbackKit"]),
         .testTarget(name: "ReadbackKitTests", dependencies: ["ReadbackKit"]),
     ]
 )

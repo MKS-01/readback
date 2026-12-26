@@ -71,7 +71,7 @@ struct RootView: View {
                 MessageView(icon: "books.vertical.fill", title: "Could not read your library",
                             detail: reason, action: ("Choose folder", model.chooseFolder))
             case .loaded(let reads) where reads.isEmpty:
-                MessageView(icon: "waveform", title: "No reads yet",
+                MessageView(title: "No reads yet",
                             detail: "Press + to make the first one.")
             case .loaded:
                 if model.screen == .library {

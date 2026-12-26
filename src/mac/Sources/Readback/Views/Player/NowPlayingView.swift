@@ -31,7 +31,7 @@ struct NowPlayingView: View {
 
     private func heading(_ read: Read) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            ArtworkView(title: read.title, size: 56)
+            ArtworkView(size: 56)
             VStack(alignment: .leading, spacing: 5) {
                 Text(read.title).font(Theme.mono(13, bold: true)).lineLimit(model.showsTranscript ? 3 : 2)
                 Spacer(minLength: 0)

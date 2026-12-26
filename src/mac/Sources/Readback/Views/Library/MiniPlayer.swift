@@ -12,7 +12,7 @@ struct MiniPlayer: View {
                        label: player.isPlaying ? "Pause" : "Play",
                        tint: Theme.accent, filled: player.isPlaying) { player.toggle() }
                 .disabled(model.playbackError != nil)
-            ArtworkView(title: read.title, size: 30)
+            ArtworkView(size: 30)
             Button { model.screen = .now } label: {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(read.title).font(Theme.mono(11)).lineLimit(1)

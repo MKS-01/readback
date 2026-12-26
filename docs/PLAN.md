@@ -6,6 +6,16 @@ tracking. Each entry carries a date and a status (`proposed` / `in progress` /
 
 ---
 
+## 2026-12-26 — One wave for artwork and icons
+
+**Status: done** — replaces the title initials and the SF Symbols `waveform`.
+
+**Picked:** C, a nine-bar clip waveform, matching the player. Turned down: five
+bars (stays clearer at 16 px) and a continuous signal line. C's bars blur below
+32 px; accepted. Drawn in code, as SF Symbols can't be used in app icons.
+
+---
+
 ## 2026-12-26 — Mac menu bar app and widget; Pi and dashboard to be deprecated
 
 **Status: in progress** — library, player, new reads
@@ -38,7 +48,7 @@ WidgetKit allows first.
 **While playing:** H1, a menu bar item. It first showed a live wave and the time
 left; both were removed, so the icon now never changes; a click
 opens a compact panel, with the transcript and library one click away. Reads are
-drawn as their title's initials, as there are no images. Turned down: notch
+drawn as their title's initials (since replaced by the wave, see above), as there are no images. Turned down: notch
 islands (N1–N3, M1–M3, P1–P3, H2): macOS offers no Dynamic Island, and an
 overlay would cover menu items.
 

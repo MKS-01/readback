@@ -12,6 +12,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$(swift build -c "$CONFIG" --show-bin-path)/Readback" "$APP/Contents/MacOS/"
 cp -R Resources/Fonts "$APP/Contents/Resources/"
 cp Resources/Info.plist "$APP/Contents/"
+"$(swift build -c "$CONFIG" --show-bin-path)/MakeIcon" build/AppIcon.iconset
+iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/pyproject.toml")"
 plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"

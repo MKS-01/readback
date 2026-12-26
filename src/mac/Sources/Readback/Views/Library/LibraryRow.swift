@@ -34,7 +34,7 @@ struct LibraryRow: View {
 
     private var summary: some View {
         HStack(spacing: 12) {
-        ArtworkView(title: read.title)
+        ArtworkView()
         VStack(alignment: .leading, spacing: 5) {
             Text(read.title).lineLimit(1)
             HStack(spacing: 0) {
@@ -68,7 +68,7 @@ struct LibraryRow: View {
             .buttonStyle(.press)
             .accessibilityLabel("Delete")
         } else if isCurrent {
-            Image(systemName: "waveform").foregroundStyle(isPlaying ? Theme.accent : Theme.dim)
+            WaveMark().fill(isPlaying ? Theme.accent : Theme.dim)
                 .frame(width: 24, height: 24)
         }
     }

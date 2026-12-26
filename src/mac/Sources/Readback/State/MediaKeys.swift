@@ -19,7 +19,7 @@ final class MediaKeys {
             center.playbackState = .stopped
             return
         }
-        let image = Artwork(title: read.title).image
+        let image = Wave.artwork
         // Called off the main thread, so the closure must not be main-actor bound.
         let artwork = MPMediaItemArtwork(boundsSize: image.size) { @Sendable _ in image }
         center.nowPlayingInfo = [

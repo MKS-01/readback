@@ -80,8 +80,10 @@ colours below. Canvas `#131315`, raised strip white at 5.5%, hairline white at
 9%, text `#ededef`, secondary `#9a9aa4`, accent `#4da3ff`. Fonts are unchanged.
 Default glass is the canvas colour at about 82% over the menu bar window's own
 blur material, with a faint top sheen and a bright top edge; the user can slide it to Solid or Clear, and
-Reduce Transparency forces Solid. Reads have no images: artwork is the title's initials in accent blue on
-the raised grey, the same for every read, with no per-title colours. Icon buttons have no outline. Errors are `#ff5d5d`, as in Ghost. List rows are roomy: about 13px above and
+Reduce Transparency forces Solid. Reads have no images: every read's
+artwork is the same nine-bar wave in accent blue on the raised grey. That wave
+(`ReadbackKit/Models/Wave.swift`) is also the menu bar glyph, the app icon and
+the dashboard favicon (which keeps the Mac tile colours, not Ghost's); don't use SF Symbols `waveform` for the mark. Icon buttons have no outline. Errors are `#ff5d5d`, as in Ghost. List rows are roomy: about 13px above and
 below, 5px between title and metadata. CLI and web surfaces stay Ghost.
 
 ---
