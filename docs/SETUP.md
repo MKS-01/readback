@@ -6,7 +6,7 @@ afterwards.
 ## Fastest path — one command
 
 First-time on a Mac (Apple Silicon)? The setup script does everything below for
-you — prerequisite checks, venv + install, CLI + dashboard build, and optional
+you — prerequisite checks, venv + install, CLI build, and optional
 model/weight downloads. Safe to re-run.
 
 ```bash
@@ -41,7 +41,6 @@ pip install -e .          # csm-mlx + mlx-lm + mlx-vlm pulled automatically
 
 ```bash
 cd src/cli && bun install && ./install.sh && cd ../..          # → ~/.local/bin/readback-cli
-cd src/dashboard && bun install && bun run build && cd ../..   # optional: web dashboard
 ```
 
 Or run it from source without installing: `cd src/cli && bun run start`.
@@ -61,7 +60,7 @@ It plays saved reads with the server off, and starts one from `.venv` for new re
 ```bash
 readback-cli             # auto-spawns the Python server if none is running
 # or start the server alone:
-readback                 # http://127.0.0.1:8000 (API, plus the dashboard if it is built)
+readback                 # http://127.0.0.1:8000 (API only)
 ```
 
 On the **first read**, CSM-1B downloads (~6 GB) from Hugging Face and the MLX graph
@@ -159,22 +158,6 @@ next read.
 
 That one is text-only, so image and scan reads stop working while it is selected.
 
-## Raspberry Pi
-
-The Mac makes the audio; a Pi can host the dashboard and the saved reads for any
-browser on your network. It needs SSH key access, Python and PM2
-([PiZoW](https://github.com/MKS-01/pizow) sets up a Pi with these).
-
-```bash
-cp .env.example .env             # fill in PI_USER, PI_HOST and the paths
-bash scripts/deploy-pi.sh        # build, copy, install and start
-bash scripts/sync-pi.sh          # copy new reads; run after reading on the Mac
-bash scripts/sync-pi.sh --full   # full copy; also removes deleted reads from the Pi
-```
-
-Open `http://<PI_HOST>:8080` (change the port with `PI_PORT`). To start it after a
-reboot, run `pm2 startup` on the Pi once, follow what it prints, then `pm2 save`.
-
 ## Tests
 
 A `pytest` suite covers the pure logic — chunking, batching, silence-tidy, TTS text
@@ -183,12 +166,12 @@ runs anywhere (and in CI on Linux). The menu bar app has its own tests
 (`cd src/mac && swift test`):
 
 ```bash
-pip install -e '.[test]'   # or: pip install -r requirements-pi.txt pytest
+pip install -e '.[test]'   # or: pip install -r requirements-ci.txt pytest
 pytest                     # config (testpaths, src on path) is in pyproject.toml
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same suite on Python 3.10+ on every
-push and PR, installing the `requirements-pi.txt` subset + pytest.
+push and PR, installing the `requirements-ci.txt` subset + pytest.
 
 ## Troubleshooting
 
@@ -209,4 +192,4 @@ push and PR, installing the `requirements-pi.txt` subset + pytest.
   OCR, so there is no separate vision download.
 - Generated audio + the library DB — a `readback-audio-db/` folder beside the
   repo (`reader.output_dir` / `reader.library_db`; grows with use). Deleting a
-  read in the menu bar app, CLI or dashboard removes its WAV; clearing the folder wipes the library.
+  read in the menu bar app or CLI removes its WAV; clearing the folder wipes the library.

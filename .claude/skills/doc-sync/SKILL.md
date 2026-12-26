@@ -45,7 +45,7 @@ Always check, regardless of area:
 
 A release bumps **all four anchors together**:
 `pyproject.toml`, `src/readback/__init__.py`,
-`src/cli/package.json`, `src/dashboard/package.json` — then update the **Version section at the bottom of
+`src/cli/package.json` — then update the **Version section at the bottom of
 CLAUDE.md** (one line for the new version, condense the older notes). The CLI
 banner reads its version from `src/cli/package.json`; remind the user that the
 standalone binary needs `src/cli/install.sh` re-run to pick it up.

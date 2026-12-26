@@ -1,9 +1,9 @@
 """Read library — SQLite persistence for synthesized reads.
 
 Every finished read writes a WAV to `cfg.reader.output_dir` and a metadata row
-here, so the dashboard can list / search / replay past reads. Stdlib `sqlite3`
+here, so the clients can list / search / replay past reads. Stdlib `sqlite3`
 only (no ORM, no extra dependency): one file, one `reads` table, near-zero RAM —
-Pi-friendly.
+no extra dependency.
 
 The audio itself stays on disk in the reader output dir; this DB only records
 *where* it is (`audio_path`, absolute) plus the card metadata. Connections are

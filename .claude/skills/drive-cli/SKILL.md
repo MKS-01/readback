@@ -216,5 +216,5 @@ ps aux | grep afplay | grep -v grep
 
 - **Audio quality** (buffer artifacts, pops, silence gaps) — requires human ears.
 - **Server pipeline** (extract, summarize, synthesize) — use the debug skill.
-- **Dashboard** — separate surface, no tmux needed (`curl` the REST API).
+- **REST library** — no tmux needed (`curl` the REST API).
 - **Resize behavior** — tmux `resize-pane` can test this but it's fragile with Ink.

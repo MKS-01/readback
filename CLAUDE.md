@@ -49,8 +49,7 @@ gotchas, and exact knobs.
   reading voices + clone-condition voices + optional LoRA fine-tuning. English-best.
 - **Server**: FastAPI + WebSocket (`/ws`) for live reads, plus a small REST
   surface (config / models / read-library / feed). Server clients: the terminal
-  CLI and the Mac menu bar app (both `/ws`), and the web dashboard (REST +
-  static, served at `/`). The Mac app reads the library from disk.
+  CLI and the Mac menu bar app (both `/ws`). The Mac app reads the library from disk.
 - **Terminal CLI**: Bun + TypeScript + Ink (React for CLIs) in `src/cli/`, a `/ws`
   client; `afplay` playback, macOS-only.
 
@@ -64,29 +63,12 @@ readback/
 │                              # example on first run and never overwrites it).
 │                              # Config.load() falls back to config.example.yaml when
 │                              # config.yaml is absent, so a fresh clone runs unchanged.
-├── .env.example               # Pi deployment config template (PI_USER/PI_HOST/PI_PATH/PI_PORT etc.)
-│                              # ⚠ copy to .env (gitignored) and fill in real values — never commit .env
-├── config.pi.example.yaml     # Pi config template: built-in speaker, same relative reader paths as Mac,
-│                              # no voices section (wav files aren't on Pi). deploy-pi.sh copies to
-│                              # config.yaml on Pi on first deploy only; subsequent deploys preserve edits.
-├── requirements-pi.txt        # Pi-compatible deps — excludes csm-mlx (MLX/Metal = Apple Silicon only).
-│                              # Only what's actually imported at server startup: fastapi, uvicorn,
-│                              # pydantic, pyyaml, python-multipart, numpy. trafilatura/
-│                              # soundfile/huggingface-hub are lazy imports (never called on Pi).
 ├── scripts/
-│   ├── setup.sh               # one-command first-time setup (the README "Getting started"
+│   └── setup.sh               # one-command first-time setup (the README "Getting started"
 │   │                          # path): platform/Python check → .venv + pip install -e . →
-│   │                          # CLI + dashboard build (Bun) → optional MLX model download +
+│   │                          # CLI build (Bun) → optional MLX model download +
 │   │                          # CSM-1B weight pre-warm. Idempotent; reads default model from
 │   │                          # config.yaml. macOS/Apple-Silicon only.
-│   ├── deploy-pi.sh           # build dashboard → rsync source+dist → venv+pip → PM2 start/restart.
-│   │                          # Excludes venv/ and config.yaml from rsync so Pi state is preserved.
-│   │                          # PM2 started with --cwd PI_PATH so relative config paths resolve.
-│   └── sync-pi.sh             # stop Pi server → rsync WAVs + SQLite DB Mac→Pi → pm2 restart.
-│                              # Incremental by default: a .last-sync marker in readback-audio-db/
-│                              # tracks the last run; only new/modified WAVs are transferred.
-│                              # --full forces a full sync (with --delete to clean orphans on Pi).
-│                              # SSH keep-alive flags prevent drop on large transfers over Wi-Fi.
 ├── README.md                  # user-facing (GitHub landing; stays at root)
 ├── tests/                     # pytest cases — PURE LOGIC only (no MLX/CSM/GPU): chunking,
 │                              # silence-tidy, fade-out, extract scrub, library + cache, think-stripper,
@@ -94,10 +76,10 @@ readback/
 │                              # drive loop (order/progress/cancel/retry/fallback),
 │                              # feed parsing (RSS/Atom, autodiscovery, index scrape,
 │                              # pick round-robin).
-│                              # Config in pyproject.toml; runnable on Linux (requirements-pi.txt subset).
+│                              # Config in pyproject.toml; runnable on Linux (requirements-ci.txt subset).
 ├── .github/workflows/
 │   └── ci.yml                # runs the pytest suite on push + PR, Python 3.10 + 3.12 on Ubuntu;
-│                              # installs requirements-pi.txt + pytest (NOT the package — csm-mlx/
+│                              # installs requirements-ci.txt + pytest (NOT the package — csm-mlx/
 │                              # mlx won't install on Linux). JUnit summary on PRs via test-summary/action.
 ├── docs/
 │   ├── ARCHITECTURE.md        # system-level view
@@ -114,7 +96,7 @@ readback/
     │                          # the active codeword reference)
     ├── design-system/         # shared design system — canonical source for the Ghost palette.
     │   ├── tokens/            # colors.css, typography.css, spacing.css, motion.css, base.css
-    │   │                      # Dashboard imports via @import; the landing page (now in the
+    │   │                      # The landing page (now in the
     │   │                      # mksbrew monorepo, deployed at mksbrew.dev/hacks/readback/ — no longer
     │   │                      # in this repo) inlines the same values. CLI mirrors via theme.ts
     │   │                      # (Ink, no CSS).
@@ -128,10 +110,6 @@ readback/
     │   │                      # Serve with `python3 -m http.server` and open in browser.
     │   ├── styles.css         # base stylesheet importing all token layers.
     │   └── _ds_bundle.js      # pre-built bundle of all components (bun build).
-    ├── dashboard/             # web library UI (Vue 3 + Vite + TS); REST + static client
-    │                          # (search/sort/replay/delete past reads), NOT a /ws client.
-    │                          # src/{App,api,styles}.* + components/; build → dist/ (gitignored),
-    │                          # which server.py mounts at / when present. Tokens from design-system/.
     ├── mac/                   # SwiftUI menu bar app (macOS 26): library, player, delete, new reads, feeds;
     │                          # no server needed; quitting stops any server. ./build.sh → build/Readback.app; `swift test`.
     │                          # Sources/ReadbackKit/{Models,Library,Playback,Server} (no UI, tested),
@@ -156,7 +134,7 @@ readback/
         │                      # lora + library_db; stale llm.vision_model / ocr: keys are ignored
         ├── library.py         # SQLite read library (stdlib sqlite3): Library class
         │                      # (add/list/get/delete/find_cached over a `reads` table) — powers
-        │                      # the dashboard + the read cache
+        │                      # the library views + the read cache
         ├── llm/
         │   ├── client.py      # LLMClient.oneshot() for summary + the <think> stripper
         │   └── models.py      # MLX model listing (HF cache scan) + RAM-fit verdict (GET /api/models)
@@ -222,12 +200,6 @@ readback/
   **paged** `{items, total, limit, offset}` (limit capped 1–100, default 20;
   `total` is the full match count, independent of the page),
   `GET /api/library/{id}`, `DELETE /api/library/{id}` (row, then unlinks the WAV).
-- **Browser UI is back — for the dashboard only.** When `src/dashboard/dist`
-  exists it's mounted at `/` (`StaticFiles(html=True)`, registered LAST so
-  `/api`/`/audio`/`/ws` win); absent (dev) → `GET /` is 404 and Vite serves the
-  SPA on :5173, proxying to :8000. This is the lone exception to the v2.0.0
-  "pure backend" rule — a separate read-only library, NOT the removed read-UI.
-
 ### Pipeline (`pipeline/`)
 
 - **Extract** (`extract.py`): trafilatura first, browser-UA urllib fallback on
@@ -701,7 +673,7 @@ readback/
   progress fills, transcript highlight). Banner = half-block wordmark in
   `Header.tsx`; tagline + hints render on the input screen only.
 
-### Read library & dashboard (`library.py`, `src/dashboard/`)
+### Read library (`library.py`)
 
 - **`Library`** (`library.py`): stdlib `sqlite3`, no ORM, no new dependency. One
   `reads` table keyed by the WAV's uuid stem (`id`); columns: `title, summary,
@@ -718,42 +690,6 @@ readback/
 - `add()` is `INSERT OR REPLACE` (re-reads with the same id overwrite). `list()`
   search is `LIKE %q%` over title/summary/excerpt/source_url; sort is
   `created_at ASC|DESC`.
-- **Dashboard** (`src/dashboard/`): Vue 3 + Vite + TS, built with **Bun**
-  (`bun run build` → `dist/`, ~28 KB gz). A pure REST + static client — no WS,
-  no Python at read time. One shared `<audio>` element (single read plays at a
-  time); the active card expands into a **full player** — seekable bar
-  (click-to-seek), `elapsed / total`, ±5 s skip buttons, pause/resume/replay,
-  and **space / ←→ keyboard parity** with the CLI (ignored while the search box
-  is focused). Debounced search (220 ms); delete is confirm-then-fire.
-  **Paginated** (`PAGE_SIZE` 20): the list loads page 1 and a "Load more (N)"
-  button appends the next page (`offset = reads.length`); the count shows
-  "showing X of N". Search/sort reset to page 1; delete decrements `total`.
-- **Synced transcript = CLI parity** (`ReadCard`): a *playing Summary* read shows
-  its summary with word-by-word **accent-blue highlight**, timed exactly like
-  `cli/.../PlayerView.tsx` — no per-word timestamps exist, so each word's share
-  of the duration is **proportional to its char count** (`target =
-  elapsed/total × totalCharWeight`; a word goes blue once its cumulative weight
-  passes `target`). Web wrapping is CSS, so no manual line-splitting is needed
-  (the CLI splits by hand only to dodge an ink ANSI-reset bug). Palette + fonts
-  (IBM Plex Mono / Martian Mono) match the landing page (now in the mksbrew
-  monorepo, deployed at mksbrew.dev/hacks/readback/). ⚠ Audio lives only on the Mac; the DB stores the
-  absolute `audio_path` so the Pi host can unlink WAVs on delete — `scripts/sync-pi.sh`
-  pushes WAVs + DB to Pi; audio is served from Pi's local copy.
-- **Motion** (`styles.css` + `App.vue` + `ReadCard.vue`): curves per the
-  `emil-design-eng` skill — `--ease-out: cubic-bezier(0.23,1,0.32,1)` for
-  entrances/press, `--ease-drawer: cubic-bezier(0.32,0.72,0,1)` for the accordion.
-  No bounce/spring in functional UI. Cards enter via
-  `<TransitionGroup name="card" appear>` — staggered fade/slide-up (~280 ms) keyed
-  by a per-card `--i` (set inline in `App.vue`, **capped at 8** so a 20-card page
-  doesn't drag); delete is the `card-leave` (fade + slide-left, `position:
-  absolute` so survivors slide up via `.card-move`). The active card's player is a
-  `<Transition name="player">` over a `.player-panel` that animates
-  **`grid-template-rows: 0fr↔1fr`** (real-height accordion, no `max-height`
-  guess); ⚠ this needs the inner `.player` to `overflow:hidden; min-height:0` and
-  its top spacing as **`padding-top`, not `margin-top`** (margins aren't clipped by
-  the collapse). Buttons get a `:active { scale }` press. ⚠ `prefers-reduced-motion`
-  is **gentle, not zero** — keeps opacity fades (card fade, loading pulse, caret),
-  drops only movement (slide, accordion height, press scale).
 
 ## Things that look like bugs but aren't
 
@@ -836,6 +772,6 @@ v4.1.0 — audio quality + performance (read cache, degenerate-chunk
 guard, chunk-join crossfade, `llm_model` column); v4.0.0 — full MLX LLM stack
 (Ollama removed); v3.0.0–v3.7.0 (see memory `version-history` for full changelog).
 Set in `pyproject.toml`, `src/readback/__init__.py`,
-`src/cli/package.json`, and `src/dashboard/package.json` — bump all four when
+and `src/cli/package.json` — bump all three when
 releasing. The standalone CLI binary needs `src/cli/install.sh` re-run to pick
 up the new version in its banner.

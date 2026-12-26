@@ -35,7 +35,6 @@ config.yaml
 config.local.yaml
 # …but the templates themselves are checked in.
 !config.example.yaml
-!config.pi.example.yaml
 
 # --- Runtime artifacts ---
 # Crash-recovery JSONLs live under ~/.readback/sessions/, not in the repo,

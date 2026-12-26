@@ -1,6 +1,6 @@
 ---
 name: upgrade-deps
-description: Upgrade Python, JS, and system dependencies across the project. Use when the user says "upgrade deps", "update packages", "bump dependencies", or wants to move to a newer Python/Bun/package version. Covers pyproject.toml, requirements-pi.txt, CLI (Bun/Ink), dashboard (Vue/Vite), CI matrix, and setup.sh.
+description: Upgrade Python, JS, and system dependencies across the project. Use when the user says "upgrade deps", "update packages", "bump dependencies", or wants to move to a newer Python/Bun/package version. Covers pyproject.toml, requirements-ci.txt, CLI (Bun/Ink), CI matrix, and setup.sh.
 ---
 
 # Dependency upgrade — readback
@@ -16,7 +16,6 @@ source .venv/bin/activate
 python --version                          # current Python
 pip list --outdated                       # Python packages with available updates
 cd src/cli && bun outdated; cd ../..      # CLI JS packages
-cd src/dashboard && bun outdated; cd ../..# dashboard JS packages
 ```
 
 Report what's outdated in a short table before making changes. **Get a go-ahead
@@ -44,7 +43,7 @@ If a newer Python is supported:
    - `CLAUDE.md` install section if the example command mentions a version
 
 **Do NOT remove older Python versions from the CI matrix** unless they're
-genuinely broken — the Pi may still run an older version.
+genuinely broken.
 
 ## Layer 2 — Python packages (pyproject.toml)
 
@@ -53,7 +52,7 @@ The project has two dep files:
 | File | Where it runs | What it covers |
 |---|---|---|
 | `pyproject.toml` `[project.dependencies]` | Mac (Apple Silicon) | Full stack: csm-mlx, mlx-lm, mlx-vlm, trafilatura, fastapi, etc. |
-| `requirements-pi.txt` | Raspberry Pi | Server-only subset: fastapi, uvicorn, pydantic, pyyaml, numpy. No MLX. |
+| `requirements-ci.txt` | CI (Linux) | Server-only subset: fastapi, uvicorn, pydantic, pyyaml, numpy. No MLX. |
 
 ### Upgrade steps
 
@@ -67,7 +66,7 @@ For each outdated package:
 1. **Check the changelog** for breaking changes (especially: `mlx`, `csm-mlx`,
    `fastapi`, `pydantic`, `trafilatura`).
 2. Bump the version pin in `pyproject.toml`.
-3. If the package also appears in `requirements-pi.txt`, bump it there too.
+3. If the package also appears in `requirements-ci.txt`, bump it there too.
 4. `pip install -e ".[test]"` — verify it installs clean.
 5. `python -m pytest` — all tests pass.
 6. Smoke test: `readback` boots, paste a URL, summary mode works.
@@ -82,14 +81,12 @@ For each outdated package:
 - `numpy` has an upper bound (`<3.0.0`) — only raise it if downstream deps
   (soundfile, mlx) support numpy 3.
 - `mlx-lm` and `mlx-vlm` are MLX-native (Apple Silicon only). Both are lazy
-  imports — the Pi server boots without them.
+  imports — the server boots without them on Linux.
 
-### requirements-pi.txt sync
+### requirements-ci.txt sync
 
-After upgrading `pyproject.toml`, verify `requirements-pi.txt` still matches.
-The Pi file pins the **same lower bounds** as pyproject.toml for shared packages.
-Packages that are Mac-only (csm-mlx, mlx-lm, mlx-vlm, trafilatura, soundfile,
-huggingface-hub) are **excluded** from the Pi file — they're lazy imports.
+`requirements-ci.txt` is what CI installs on Linux. Keep its lower bounds equal to
+`pyproject.toml` for shared packages; MLX-only packages stay out.
 
 ## Layer 3 — CLI (Bun + Ink + React)
 
@@ -126,33 +123,7 @@ After upgrading, rebuild the standalone binary:
 ./install.sh                              # recompiles ~/.local/bin/readback-cli
 ```
 
-## Layer 4 — Dashboard (Vue + Vite)
-
-```bash
-cd src/dashboard
-bun outdated
-```
-
-| Package | Notes |
-|---|---|
-| `vue` | Major bumps are rare. Check for API deprecations. |
-| `vite` | Major bumps may need `vite.config.ts` changes. |
-| `@vitejs/plugin-vue` | Must match Vite's major version. |
-| `vue-tsc` | Type-checking; safe to bump. |
-| `typescript` | Keep in sync with CLI's TS version (both should be ~5.x). |
-
-### Upgrade steps
-
-```bash
-cd src/dashboard
-bun update
-bun run build                             # must produce dist/ cleanly
-```
-
-Open `http://localhost:8000` (with server running) and verify the dashboard
-loads, search works, playback works.
-
-## Layer 5 — Bun itself
+## Layer 4 — Bun itself
 
 ```bash
 bun --version
@@ -162,14 +133,13 @@ brew upgrade bun
 curl -fsSL https://bun.sh/install | bash
 ```
 
-After upgrading Bun, rebuild both JS projects:
+After upgrading Bun, rebuild the CLI:
 
 ```bash
 cd src/cli && bun install && bun tsc --noEmit
-cd src/dashboard && bun install && bun run build
 ```
 
-## Layer 6 — CI workflow actions
+## Layer 5 — CI workflow actions
 
 Check `.github/workflows/ci.yml` and `pages.yml` for pinned action versions:
 
@@ -188,8 +158,7 @@ After any layer:
 - [ ] `python -m pytest` passes
 - [ ] `readback` boots and serves `/api/config`
 - [ ] CLI: `bun tsc --noEmit` clean in `src/cli/`
-- [ ] Dashboard: `bun run build` clean in `src/dashboard/`
-- [ ] No version pins conflict between `pyproject.toml` and `requirements-pi.txt`
+- [ ] No version pins conflict between `pyproject.toml` and `requirements-ci.txt`
 
 If the upgrade touches the Python version or a core dep (mlx, csm-mlx, fastapi),
 do a full smoke test: paste a URL → Summary mode → audio plays.

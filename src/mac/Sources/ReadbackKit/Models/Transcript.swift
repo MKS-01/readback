@@ -1,5 +1,5 @@
 /// Words with estimated timing: there are no timestamps, so each word gets time
-/// in proportion to its length, as the CLI and dashboard do.
+/// in proportion to its length, as the CLI does.
 public struct Transcript: Sendable, Equatable {
     public let paragraphs: [[String]]
     private let cumulative: [Int]

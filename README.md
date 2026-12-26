@@ -102,11 +102,6 @@ reader:
 A pick is read as a summary. Picks take turns between your sites, and a post you have heard drops off the list.
 Sites without RSS work too: readback reads the links on the blog's index page.
 
-## Web dashboard
-
-With the server running, `http://127.0.0.1:8000` lists, plays and deletes saved reads. It can also be
-[hosted on a Raspberry Pi](docs/SETUP.md#raspberry-pi).
-
 ## Voices and models
 
 - **Voice:** `/voice` switches between a sample cloned voice and two built-in ones. Add your own from a 5 to 8 second
@@ -119,7 +114,7 @@ All settings: [`docs/SETUP.md`](docs/SETUP.md#configuration).
 ## How it works
 
 <p align="center">
-  <img src="docs/media/how-it-works.svg" alt="A link, photo or book scan goes to the readback server on your Mac, which extracts the text, optionally summarises it, and speaks it. The audio is saved in a library that the menu bar app, the terminal app and the web dashboard play from.">
+  <img src="docs/media/how-it-works.svg" alt="A link, photo or book scan goes to the readback server on your Mac, which extracts the text, optionally summarises it, and speaks it. The audio is saved in a library that the menu bar app and the terminal app play from.">
 </p>
 
 The pipeline, server API and design choices are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).

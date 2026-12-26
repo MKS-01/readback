@@ -6,6 +6,15 @@ tracking. Each entry carries a date and a status (`proposed` / `in progress` /
 
 ---
 
+## 2026-12-26 — Dashboard and Pi files removed
+
+**Status: done** — the menu bar app takes over the library. Removed
+`src/dashboard/`, the server's static mount, the Pi scripts and config.
+`requirements-pi.txt` is now `requirements-ci.txt`. The REST library routes stay
+(the CLI uses them). A Pi already running is untouched.
+
+---
+
 ## 2026-12-26 — One wave for artwork and icons
 
 **Status: done** — replaces the title initials and the SF Symbols `waveform`.

@@ -11,7 +11,7 @@
 #
 # Offline article reader: paste a URL → fetch + extract the article →
 # (optional LLM summary) → CSM-1B TTS → audio you play in the terminal CLI, in
-# the dashboard, or download. All on-device.
+# the menu bar app, or download. All on-device.
 
 llm:
   # ONE model, three jobs: Summary mode (spoken explanation), title generation,

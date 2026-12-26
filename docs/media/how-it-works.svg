@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" role="img" aria-labelledby="t d" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace">
 <title id="t">How readback works</title>
-<desc id="d">A link, photo or book scan goes to the readback server on the Mac, which extracts the text, optionally summarises it and speaks it. The audio is saved in a library that the menu bar app, the terminal app and the web dashboard play from.</desc>
+<desc id="d">A link, photo or book scan goes to the readback server on the Mac, which extracts the text, optionally summarises it and speaks it. The audio is saved in a library that the menu bar app and the terminal app play from.</desc>
 <defs>
 <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#4da3ff"/></marker>
 <marker id="g" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#808080"/></marker>
@@ -15,10 +15,9 @@
 <rect x="680" y="84" width="168" height="96" rx="8" stroke="#4da3ff"/>
 <rect x="912" y="84" width="176" height="96" rx="8"/>
 <rect x="468" y="272" width="272" height="96" rx="8"/>
-<rect x="816" y="272" width="272" height="96" rx="8"/>
 </g>
 <g font-size="16" font-weight="600" fill="#f0f0f0">
-<text x="50" y="116">Source</text><text x="274" y="116">Extract</text><text x="486" y="116">Summarise</text><text x="698" y="116">Speak</text><text x="930" y="116">Library</text><text x="486" y="304">Menu bar and terminal</text><text x="834" y="304">Web dashboard</text>
+<text x="50" y="116">Source</text><text x="274" y="116">Extract</text><text x="486" y="116">Summarise</text><text x="698" y="116">Speak</text><text x="930" y="116">Library</text><text x="486" y="304">Menu bar and terminal</text>
 </g>
 <g font-size="13" fill="#a0a0a0">
 <text x="50" y="141">link, photo</text><text x="50" y="161">or book scan</text>
@@ -27,12 +26,11 @@
 <text x="698" y="141">CSM-1B</text><text x="698" y="161">8 chunks at once</text>
 <text x="930" y="141">WAV files</text><text x="930" y="161">and SQLite</text>
 <text x="486" y="329">starts a read, plays it,</text><text x="486" y="349">replays past ones</text>
-<text x="834" y="329">search and replay</text><text x="834" y="349">needs no models</text>
 </g>
 <g fill="none" stroke="#4da3ff" stroke-width="1.5" marker-end="url(#a)">
 <path d="M192 132H254"/><path d="M424 132H466"/><path d="M636 132H678"/><path d="M848 132H910"/>
 </g>
 <g fill="none" stroke="#808080" stroke-width="1.5" marker-end="url(#g)">
-<path d="M1000 180V270"/><path d="M1000 236H604V270"/>
+<path d="M1000 180V236H604V270"/>
 </g>
 </svg>

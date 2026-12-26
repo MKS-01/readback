@@ -9,6 +9,9 @@ readback's visual identity across all three surfaces. The name comes from the
 palette — near-white on near-black, with a single blue accent. Everything is
 monospace. Everything is dark. The same tokens, the same feel.
 
+⚠ The web dashboard was removed. Dashboard values below are historical and still
+match the landing page.
+
 **Use this skill** when adding or changing any visual element. It is the
 single source of truth for what the correct color, font, spacing, or motion
 value is. **Use `emil-design-eng`** for the _philosophy_ behind animation
@@ -21,7 +24,6 @@ and interaction decisions — this skill gives you the _concrete values_.
 | Surface | Stack | Source of truth |
 |---|---|---|
 | **CLI** | Bun + Ink (React for terminals) | `src/cli/src/theme.ts` |
-| **Dashboard** | Vue 3 + Vite | `src/dashboard/src/styles.css` |
 | **Landing page** | Vanilla HTML/CSS/JS | `shared/project.css` and `sites/readback/index.html` in the `mksbrew` monorepo (not this repo — deployed at mksbrew.dev/hacks/readback/) |
 
 The CLI's `theme.ts` is the origin — the web surfaces mirror its hex values
@@ -82,8 +84,7 @@ Default glass is the canvas colour at about 82% over the menu bar window's own
 blur material, with a faint top sheen and a bright top edge; the user can slide it to Solid or Clear, and
 Reduce Transparency forces Solid. Reads have no images: every read's
 artwork is the same nine-bar wave in accent blue on the raised grey. That wave
-(`ReadbackKit/Models/Wave.swift`) is also the menu bar glyph, the app icon and
-the dashboard favicon (which keeps the Mac tile colours, not Ghost's); don't use SF Symbols `waveform` for the mark. Icon buttons have no outline. Errors are `#ff5d5d`, as in Ghost. List rows are roomy: about 13px above and
+(`ReadbackKit/Models/Wave.swift`) is also the menu bar glyph, the app icon; don't use SF Symbols `waveform` for the mark. Icon buttons have no outline. Errors are `#ff5d5d`, as in Ghost. List rows are roomy: about 13px above and
 below, 5px between title and metadata. CLI and web surfaces stay Ghost.
 
 ---
@@ -296,7 +297,6 @@ When adding a **new token** (color, curve, size):
 
 ```
 src/cli/src/theme.ts          ← origin
-src/dashboard/src/styles.css  ← CSS custom properties
 CLAUDE.md                     ← CLI section (Ghost palette description)
 ```
 
