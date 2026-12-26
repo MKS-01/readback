@@ -1,6 +1,6 @@
 # readback — Project Context
 
-An **offline article reader**, terminal-first. Paste a URL → fetch + extract the
+An **offline article reader** for the Mac menu bar and the terminal. Paste a URL → fetch + extract the
 article → optionally summarize it with a local LLM → synthesize the whole thing
 with **CSM-1B** (Sesame, via `csm-mlx`) → play it in the terminal via `afplay`.
 All on-device on Apple Silicon. No cloud, no API keys.
@@ -140,6 +140,7 @@ readback/
     │                          # LibraryStore.swift. A `/ws` message change must be mirrored in
     │                          # ServerMessage.swift. Colours are mks-brew, not Ghost (see the
     │                          # ghost-design-system skill). Debug: `--snapshot <dir>` renders screens.
+    │                          # Sources/MakeIcon writes the app icon during build.sh.
     ├── cli/                   # terminal client (Bun + Ink); /ws client
     │   ├── package.json       # readback-cli (version-synced); ink + ink-text-input
     │   ├── install.sh         # one-command build: bun compile → ~/.local/bin/readback-cli

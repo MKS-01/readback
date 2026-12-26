@@ -7,10 +7,10 @@ doubt, CLAUDE.md is authoritative.
 
 ## 1. What it is
 
-A fully **on-device**, terminal-first article reader. You hand the CLI a source —
+A fully **on-device** article reader. You hand the menu bar app or the CLI a source —
 a URL, an image, or a folder/glob of book scans; the server extracts the text,
 optionally summarizes it with a local LLM, synthesizes the whole thing offline
-with CSM-1B, and hands back an audio file the CLI plays via `afplay`. One server
+with CSM-1B, and hands back an audio file the client plays. One server
 process (`readback`) with three clients: the **terminal CLI** (`src/cli/`, Bun +
 Ink, macOS) and the **Mac menu bar app** (`src/mac/`) drive *live* reads over a
 WebSocket, and the **web dashboard** (`src/dashboard/`, Vue 3) replays *past*
@@ -27,12 +27,12 @@ not streaming**: there is no live turn to keep pace with, so the whole piece is
 synthesized up front. That removes audio-underrun and echo entirely and lets
 voice quality win over latency.
 
-**Generate once, replay many — and why generation is CLI-side.** The expensive
+**Generate once, replay many.** The expensive
 half (the LLM summary pass + neural TTS) is a *heavy, occasional* task: it wants
 the Mac's GPU and unified memory, and you only run it when you actually want a
 new read — not every time you want to hear an old one. So readback splits the
-two halves deliberately. **Generation** is on-demand from the terminal (LLM + CSM
-on the Mac); **replay** is a separate, model-free path that only lists library
+two halves deliberately. **Generation** is on demand from the menu bar app or the
+terminal (LLM + CSM on the Mac); **replay** is a separate, model-free path that only lists library
 rows and serves a finished WAV. This is why the dashboard can stay tiny (no
 WebSocket, no models) and why the split deploy is clean — a home Pi hosts the
 lightweight UI + audio while the Mac remains the only thing that needs the GPU
@@ -179,7 +179,7 @@ written back to `config.yaml`.
 ## 6. Server layer (`src/readback/server/`)
 
 - **Server** (`server.py`) — FastAPI. Serves `/ws`, `GET /api/config`,
-  `GET /api/models`, the read-library REST routes, and the generated audio under
+  `GET /api/models`, `GET /api/voices/{voice}/sample`, the read-library REST routes, and the generated audio under
   `/audio/`. It additionally mounts the **built dashboard at `/`** when
   `src/dashboard/dist` exists (registered last, so the API/audio/ws routes win);
   in dev that dir is absent so `GET /` is 404 and Vite serves the SPA on :5173.

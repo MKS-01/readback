@@ -105,7 +105,7 @@ fi
 step "Summary-mode model (MLX-LM)"
 MODEL="$(grep -A4 '^llm:' config.yaml | grep -m1 'model:' | sed -E 's/.*model:[[:space:]]*"?([^"#]+)"?.*/\1/' | xargs || true)"
 MODEL="${MODEL:-mlx-community/Qwen3.5-9B-4bit}"
-if ask "Pre-download the summary model '$MODEL' now? (~4.5 GB; needed only for Summary mode)" "N"; then
+if ask "Pre-download the summary model '$MODEL' now? (~5.6 GB; needed for summaries and image reads)" "N"; then
   echo "  downloading $MODEL…"
   python -c "from huggingface_hub import snapshot_download; snapshot_download('$MODEL')" \
     && ok "downloaded $MODEL"

@@ -1,7 +1,8 @@
 # readback CLI
 
 A terminal client for readback — Bun + TypeScript + [Ink](https://github.com/vadimdemedes/ink).
-It is the sole client of the readback server's `/ws` protocol: paste a URL, watch the
+It drives the readback server over `/ws`, as the
+[menu bar app](../mac/README.md) does: paste a URL, watch the
 phases, and the finished WAV plays right in your terminal via `afplay`.
 macOS only. *Built with [Claude Code](https://claude.com/claude-code).*
 

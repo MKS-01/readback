@@ -22,6 +22,7 @@ flags, verification, and troubleshooting).
 - macOS on Apple Silicon (M1–M5).
 - Python 3.10 to 3.12.
 - [Bun](https://bun.sh) 1.0+ (to build/run the terminal CLI).
+- For the menu bar app: macOS 26 and Swift 6.2.
 
 No Hugging Face login is required — CSM weights come from the ungated
 `senstella/csm-1b-mlx` re-host, and MLX-LM models from `mlx-community`.
@@ -45,6 +46,15 @@ cd src/dashboard && bun install && bun run build && cd ../..   # optional: web d
 
 Or run it from source without installing: `cd src/cli && bun run start`.
 Re-run `./install.sh` after pulling changes (the standalone binary is compiled).
+
+The menu bar app is built separately; `setup.sh` does not build it:
+
+```bash
+src/mac/build.sh && open src/mac/build/Readback.app
+```
+
+It plays saved reads with the server off, and starts one from `.venv` for new reads
+([more](../src/mac/README.md)).
 
 ## 4. Run
 
@@ -167,9 +177,10 @@ reboot, run `pm2 startup` on the Pi once, follow what it prints, then `pm2 save`
 
 ## Tests
 
-A `pytest` suite covers the pure logic — chunking, silence-tidy, TTS text scrub,
-the SQLite library, and the `<think>` stripper. It needs no MLX/CSM or GPU, so it
-runs anywhere (and in CI on Linux):
+A `pytest` suite covers the pure logic — chunking, batching, silence-tidy, TTS text
+scrub, summary trimming, feed parsing, the SQLite library, and the `<think>` stripper. It needs no MLX/CSM or GPU, so it
+runs anywhere (and in CI on Linux). The menu bar app has its own tests
+(`cd src/mac && swift test`):
 
 ```bash
 pip install -e '.[test]'   # or: pip install -r requirements-pi.txt pytest
@@ -193,9 +204,9 @@ push and PR, installing the `requirements-pi.txt` subset + pytest.
 ## Disk usage
 
 - `.venv/` — ~2–3 GB.
-- `~/.cache/huggingface/hub/` — ~6 GB (CSM weights) + ~5.5 GB per MLX model
+- `~/.cache/huggingface/hub/` — ~6 GB (CSM weights) + ~5.6 GB per MLX model
   (default `Qwen3.5-9B-4bit`). That one model covers summaries AND image/book
   OCR, so there is no separate vision download.
 - Generated audio + the library DB — a `readback-audio-db/` folder beside the
   repo (`reader.output_dir` / `reader.library_db`; grows with use). Deleting a
-  read from the dashboard removes its WAV; clearing the folder wipes the library.
+  read in the menu bar app, CLI or dashboard removes its WAV; clearing the folder wipes the library.

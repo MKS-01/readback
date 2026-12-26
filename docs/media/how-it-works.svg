@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" role="img" aria-labelledby="t d" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace">
 <title id="t">How readback works</title>
-<desc id="d">A link, photo or book scan goes to the readback server on the Mac, which extracts the text, optionally summarises it and speaks it. The audio is saved in a library that the terminal app and the web dashboard play from.</desc>
+<desc id="d">A link, photo or book scan goes to the readback server on the Mac, which extracts the text, optionally summarises it and speaks it. The audio is saved in a library that the menu bar app, the terminal app and the web dashboard play from.</desc>
 <defs>
 <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#4da3ff"/></marker>
 <marker id="g" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#808080"/></marker>
@@ -18,7 +18,7 @@
 <rect x="816" y="272" width="272" height="96" rx="8"/>
 </g>
 <g font-size="16" font-weight="600" fill="#f0f0f0">
-<text x="50" y="116">Source</text><text x="274" y="116">Extract</text><text x="486" y="116">Summarise</text><text x="698" y="116">Speak</text><text x="930" y="116">Library</text><text x="486" y="304">Terminal app</text><text x="834" y="304">Web dashboard</text>
+<text x="50" y="116">Source</text><text x="274" y="116">Extract</text><text x="486" y="116">Summarise</text><text x="698" y="116">Speak</text><text x="930" y="116">Library</text><text x="486" y="304">Menu bar and terminal</text><text x="834" y="304">Web dashboard</text>
 </g>
 <g font-size="13" fill="#a0a0a0">
 <text x="50" y="141">link, photo</text><text x="50" y="161">or book scan</text>
