@@ -734,7 +734,12 @@ work: `Synthesizer(Config.load().tts).synthesize("…")` from a Python REPL.
 
 ## Version
 
-Current: **v4.5.0** — dependency + CI maintenance, no behavior change.
+Current: **v5.0.0** — Mac menu bar app (library, player, new reads, feed picks)
+and one wave mark for artwork and app icon; the web dashboard and Pi deployment
+are removed. Set in `pyproject.toml`, `src/readback/__init__.py` and
+`src/cli/package.json`.
+
+Previously: v4.5.0 — dependency + CI maintenance, no behavior change.
 Bun bumped 1.3.14→1.4.0; CLI/dashboard patch bumps (react, vue, @types/bun,
 @types/react + transitives); pip/websockets bumped in the Python venv (no
 pyproject pin). GitHub Actions pinned to latest majors (`actions/checkout`
