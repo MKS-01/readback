@@ -35,7 +35,6 @@ config.yaml
 config.local.yaml
 # …but the templates themselves are checked in.
 !config.example.yaml
-!config.pi.example.yaml
 
 # --- Runtime artifacts ---
 # Crash-recovery JSONLs live under ~/.readback/sessions/, not in the repo,
@@ -70,3 +69,6 @@ vendor/csm/
 # --- Landing page (media is copied in by the Pages workflow / locally for preview) ---
 src/landing-page/media/
 src/landing-page/docs
+
+# --- Swift (src/mac) ---
+.build/

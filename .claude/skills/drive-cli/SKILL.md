@@ -64,7 +64,7 @@ ps aux | grep afplay | grep -v grep
 # Check screen type (look for distinguishing elements)
 # input:   "Paste a URL"
 # player:  "space pause/resume"
-# library: "library —"
+# library: "library" header
 # busy:    phase name (loading/fetching/summarizing/synthesizing)
 ```
 
@@ -82,7 +82,7 @@ Pick the tests that match your change. Not every run needs all of them.
 tmux send-keys -t rbtest '/lib' Enter
 sleep 2
 # Verify library screen
-tmux capture-pane -t rbtest -p | grep 'library —'
+tmux capture-pane -t rbtest -p | grep 'library'
 # Play the first item (already selected)
 tmux send-keys -t rbtest Enter
 sleep 2
@@ -215,6 +215,6 @@ ps aux | grep afplay | grep -v grep
 ## 6. What this skill does NOT cover
 
 - **Audio quality** (buffer artifacts, pops, silence gaps) — requires human ears.
-- **Server pipeline** (extract, summarize, synthesize) — use the debug skill.
-- **Dashboard** — separate surface, no tmux needed (`curl` the REST API).
+- **Server pipeline** (extract, summarize, synthesize) — read `CLAUDE.md` (server pipeline) and the server log.
+- **REST library** — no tmux needed (`curl` the REST API).
 - **Resize behavior** — tmux `resize-pane` can test this but it's fragile with Ink.

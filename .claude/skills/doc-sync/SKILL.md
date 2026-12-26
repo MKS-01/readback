@@ -1,6 +1,6 @@
 ---
 name: doc-sync
-description: Sync the project docs after a change lands. Use at the end of any feature, fix, or refactor — when the user says "update the docs", "doc update", or when code changes are finished and the docs haven't been touched. Maps the diff to the right doc surfaces (CLAUDE.md, README.md, docs/ARCHITECTURE.md, src/cli/README.md, docs/PLAN.md, version anchors, WS protocol docstring) and updates only what the change actually touched.
+description: Sync the project docs after a change lands. Use at the end of any feature, fix, or refactor — when the user says "update the docs", "doc update", or when code changes are finished and the docs haven't been touched. Maps the diff to the right doc surfaces (CLAUDE.md, README.md, docs/ARCHITECTURE.md, src/cli/README.md, docs/PLAN.md, version anchors, WS protocol docstring, src/mac/README.md) and updates only what the change actually touched.
 ---
 
 # Doc sync — keep readback's docs honest after a change
@@ -22,7 +22,8 @@ opening any doc.
 
 | If the diff touches… | update |
 |---|---|
-| anything user-visible (commands, UI, flags, config keys) | `README.md` (user-facing tone, terminal-first) |
+| anything user-visible (commands, UI, flags, config keys) | `README.md` (user-facing tone, menu bar app first) |
+| `src/mac/` | `src/mac/README.md` + `docs/ARCHITECTURE.md` §6 |
 | `src/cli/` | `src/cli/README.md` + the CLI section of `CLAUDE.md` |
 | `src/readback/server/server.py` WS messages or endpoints | the **WS protocol docstring** at the top of `server.py` + `docs/ARCHITECTURE.md` if the pipeline/extension points moved |
 | `readback/` internals (engine, reader, llm, config) | the matching **Critical Implementation Notes** section of `CLAUDE.md` — implementation notes, gotchas, exact knobs |
@@ -36,16 +37,13 @@ Always check, regardless of area:
 - **`docs/PLAN.md`** — flip the matching entry's status (`proposed` → `in progress`
   → `done`), with a one-paragraph "what actually shipped + how verified" note.
   Newest entry on top; never delete history.
-- **README.md → Roadmap** — the **only** open-items tracker (TODO.md was
-  merged into it and deleted; never recreate a second tracker). Check off
-  items the change shipped; add follow-ups there.
 - **Stale claims** — grep the docs for the thing you changed (a command name, a
   message type, a default) and fix every mention, not just the section you
   remember.
 
 ## 3. Version (only when releasing)
 
-A release bumps **all four anchors together**:
+A release bumps **all three anchors together**:
 `pyproject.toml`, `src/readback/__init__.py`,
 `src/cli/package.json` — then update the **Version section at the bottom of
 CLAUDE.md** (one line for the new version, condense the older notes). The CLI
@@ -59,7 +57,7 @@ Don't bump unless the user asked for a release.
 - **CLAUDE.md** is for the next agent: terse, gotcha-dense, exact file paths
   and knob names, ⚠ for traps. No marketing.
 - **README.md** is for users: what it does and how to run it; keep the
-  terminal-first voice of the existing text.
+  plain voice of the existing text.
 - **docs/ARCHITECTURE.md** is the system view: pipeline, concurrency, extension
   points — no implementation minutiae (those live in CLAUDE.md).
 - Keep removed-feature hygiene: if something was deleted, delete its doc

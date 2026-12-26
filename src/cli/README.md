@@ -1,12 +1,13 @@
-# readback CLI
+# ReadBack CLI
 
-A terminal client for readback — Bun + TypeScript + [Ink](https://github.com/vadimdemedes/ink).
-It is the sole client of the readback server's `/ws` protocol: paste a URL, watch the
+A terminal client for ReadBack — Bun + TypeScript + [Ink](https://github.com/vadimdemedes/ink).
+It drives the ReadBack server over `/ws`, as the
+[menu bar app](../mac/README.md) does: paste a URL, watch the
 phases, and the finished WAV plays right in your terminal via `afplay`.
 macOS only. *Built with [Claude Code](https://claude.com/claude-code).*
 
 <p align="center">
-  <img src="../../docs/media/cli-home.png" alt="readback CLI — home screen" width="820">
+  <img src="../../docs/media/cli-home.png" alt="ReadBack CLI — home screen" width="820">
 </p>
 
 The look: a two-tone block wordmark (`READ` white / `BACK` blue), a
@@ -16,7 +17,7 @@ progress, player, library — switched in place.
 ## Prerequisites
 
 - [Bun](https://bun.sh/) 1.x
-- The readback Python package installed (see the [root README](../../README.md)) —
+- The ReadBack Python package installed (see the [root README](../../README.md)) —
   the CLI talks to (or spawns) the `readback` server.
 
 ## Install (one command)
@@ -82,7 +83,7 @@ checkpoints (Qwen2.5-VL and friends) are filtered out of the list: they can't
 drive Summary mode. ⚠ Picking a text-only model disables image/book reads.
 
 <p align="center">
-  <img src="../../docs/media/cli-model.png" alt="readback CLI — /model list with RAM-fit verdicts" width="820">
+  <img src="../../docs/media/cli-model.png" alt="ReadBack CLI — /model list with RAM-fit verdicts" width="820">
 </p>
 
 Prefs (voice/mode/model/speed) persist to `~/.readback/cli.json`.
@@ -122,7 +123,7 @@ same machine, download into `~/.readback/cli-cache/` otherwise.
 ### Player
 
 <p align="center">
-  <img src="../../docs/media/cli-player.png" alt="readback CLI — player with live transcript" width="820">
+  <img src="../../docs/media/cli-player.png" alt="ReadBack CLI — player with live transcript" width="820">
 </p>
 
 | Key | What |

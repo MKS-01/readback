@@ -32,7 +32,7 @@ dependencies = [
 [project.optional-dependencies]
 # Test deps only. The suite covers pure logic (chunking, silence-tidy, text
 # scrub, SQLite library, think-stripper) — no MLX/CSM, so CI runs it on Linux
-# against the requirements-pi.txt subset + pytest (see .github/workflows/ci.yml).
+# against the requirements-ci.txt subset + pytest (see .github/workflows/ci.yml).
 test = ["pytest>=8.0"]
 
 [project.scripts]

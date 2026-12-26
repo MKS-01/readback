@@ -6,6 +6,81 @@ tracking. Each entry carries a date and a status (`proposed` / `in progress` /
 
 ---
 
+## 2026-12-26 — Dashboard and Pi files removed
+
+**Status: done** — the menu bar app takes over the library. Removed
+`src/dashboard/`, the server's static mount, the Pi scripts and config.
+`requirements-pi.txt` is now `requirements-ci.txt`. The REST library routes stay
+(the CLI uses them). A Pi already running is untouched.
+
+---
+
+## 2026-12-26 — One wave for artwork and icons
+
+**Status: done** — replaces the title initials and the SF Symbols `waveform`.
+
+**Picked:** C, a nine-bar clip waveform, matching the player. Turned down: five
+bars (stays clearer at 16 px) and a continuous signal line. C's bars blur below
+32 px; accepted. Drawn in code, as SF Symbols can't be used in app icons.
+
+---
+
+## 2026-12-26 — Mac menu bar app and widget; Pi and dashboard to be deprecated
+
+**Status: in progress** — library, player, new reads
+and feed picks built in `src/mac/`; widget, and removing the dashboard and Pi
+files, still to do.
+
+A SwiftUI menu bar app (`MenuBarExtra`) with a WidgetKit widget, in `src/mac/`,
+using `/ws` for new reads and `/api/feed` for picks. The CLI stays as it is.
+
+**Recordings are read by local path:** the app reads `library.db` and the WAVs
+from disk, so library and playback work with the server off. The server is
+needed only for new reads and feed picks.
+
+**Decided:** the Raspberry Pi deployment is no longer required and will be
+deprecated. The web dashboard goes with it, since the Mac app takes over its
+library role.
+
+**Design picked:** "now playing first" (C) with a link drop section (links, page
+photos, folders; ⌘V), I2 solid icons (SF Symbols filled, `gobackward.5` /
+`goforward.5`), mks-brew colours and light glass, with roomy list rows. A
+settings slider runs Solid → Frosted (default) → Clear. Turned down: one column,
+tabs, Ghost near-black, clear and heavy frosted glass, and fully solid (the
+wallpaper is black, so light glass was the middle). Boards are on the `readback`
+page of the design canvas. Widget translucency is unverified: check what
+WidgetKit allows first.
+
+**Deleting:** by hand only, one read at a time with a confirm step. A bulk
+"older than 30/90 days" delete was built and then removed.
+
+**While playing:** H1, a menu bar item. It first showed a live wave and the time
+left; both were removed, so the icon now never changes; a click
+opens a compact panel, with the transcript and library one click away. Reads are
+drawn as their title's initials (since replaced by the wave, see above), as there are no images. Turned down: notch
+islands (N1–N3, M1–M3, P1–P3, H2): macOS offers no Dynamic Island, and an
+overlay would cover menu items.
+
+**Voice samples:** Settings plays the clip each voice is conditioned on, from
+a new `GET /api/voices/{voice}/sample`; the app keeps a copy so hearing it
+again needs no server.
+
+**No title bar:** the wordmark row took too much of a small panel, so its
+buttons sit on each screen's first line.
+
+**New reads:** the server starts only when asked (Read it, or Start on the feed
+list), since loading it costs gigabytes. Every failure has its own message and a
+way out.
+
+**Order:** design mockups → menu bar library and player → new reads and feed
+picks → widget → remove the dashboard and Pi files (`deploy-pi.sh`,
+`sync-pi.sh`, `config.pi.example.yaml`). Nothing is removed until the app covers
+library search, playback and delete.
+
+⚠ CI installs `requirements-pi.txt`; keep or rename it when the Pi files go.
+
+---
+
 ## 2026-08-22 — Feed picks: the CLI opens on what's new
 
 **Status: done** — branch `feat/feed-picks`.

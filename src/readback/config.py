@@ -125,7 +125,7 @@ class ReaderConfig(BaseModel):
     # a 262K-token context, so 60K chars (~15K tokens) single-passes the vast
     # majority of articles instead of map-reducing.
     summary_max_chars: int = 60000
-    # SQLite library of past reads (powers the web dashboard). One file, stdlib
+    # SQLite library of past reads (powers the library views and read cache). One file, stdlib
     # sqlite3. Default sits in the sibling `readback-audio-db/` folder next to the
     # repo; relative paths resolve against config.yaml's dir.
     library_db: Path = Path("../readback-audio-db/library.db")

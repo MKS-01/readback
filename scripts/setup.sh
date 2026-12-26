@@ -5,7 +5,7 @@
 #
 # readback is built for macOS on Apple Silicon. This script checks your
 # prerequisites, creates the Python venv and installs readback, builds the
-# terminal CLI + the web dashboard, and offers to pre-download the MLX summary
+# terminal CLI, and offers to pre-download the MLX summary
 # model and CSM-1B voice weights so your first read is fast.
 #
 # Safe to re-run — every step skips work that's already done.
@@ -91,21 +91,14 @@ step "Building the terminal CLI"
 if command -v bun >/dev/null 2>&1; then
   ( cd src/cli && ./install.sh )
 else
-  warn "Bun not found — skipping the CLI + dashboard build. Install it from https://bun.sh and re-run, or run the server alone with 'readback'."
-fi
-
-# ── 5. web dashboard (Bun) ──────────────────────────────────────
-if command -v bun >/dev/null 2>&1; then
-  step "Building the web dashboard"
-  ( cd src/dashboard && bun run build )
-  ok "dashboard built → src/dashboard/dist (served at / by 'readback')"
+  warn "Bun not found — skipping the CLI build. Install it from https://bun.sh and re-run, or run the server alone with 'readback'."
 fi
 
 # ── 6. MLX summary model ───────────────────────────────────────
 step "Summary-mode model (MLX-LM)"
 MODEL="$(grep -A4 '^llm:' config.yaml | grep -m1 'model:' | sed -E 's/.*model:[[:space:]]*"?([^"#]+)"?.*/\1/' | xargs || true)"
 MODEL="${MODEL:-mlx-community/Qwen3.5-9B-4bit}"
-if ask "Pre-download the summary model '$MODEL' now? (~4.5 GB; needed only for Summary mode)" "N"; then
+if ask "Pre-download the summary model '$MODEL' now? (~5.6 GB; needed for summaries and image reads)" "N"; then
   echo "  downloading $MODEL…"
   python -c "from huggingface_hub import snapshot_download; snapshot_download('$MODEL')" \
     && ok "downloaded $MODEL"

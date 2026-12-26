@@ -27,18 +27,17 @@ WS protocol (/ws):
            {"type":"error", "message": str}
 
 Each finished read is also recorded in the SQLite read library (library.py) and
-exposed over REST for the web dashboard (src/dashboard):
+exposed over REST (the CLI's /library):
   GET    /api/library?q=&sort=newest|oldest&limit=&offset=  # paged list:
                                                # {items, total, limit, offset}
   GET    /api/library/{id}                     # one full record
   DELETE /api/library/{id}                     # remove the row + its WAV
 
 Feed picks (the CLI's numbered "what's new" list, from `reader.feeds`):
+  GET    /api/voices/{voice}/sample            # the voice's reference clip (WAV)
   GET    /api/feed?limit=3&refresh=0           # {items:[{title,url,source,
                                                #   published}], count} — crawled
                                                # live, TTL-cached; refresh=1 forces
-
-The built dashboard (src/dashboard/dist) is mounted at / when present.
 """
 from __future__ import annotations
 
@@ -52,6 +51,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from readback.config import Config
@@ -65,13 +65,8 @@ from readback.pipeline.feeds import FeedCache, pick_key
 from readback.pipeline.tones import tone_for
 from readback.pipeline.speak import synthesize_article, write_wav
 from readback.pipeline.summarize import summarize_article
-from readback.tts.csm_engine import voices_for
+from readback.tts.csm_engine import sample_path_for, voices_for
 from readback.tts.synthesizer import Synthesizer
-
-# The built Vue dashboard (src/dashboard/dist), if present. Mounted at / so the
-# library UI is served by the same process that makes the audio. Absent in dev
-# (Vite serves it on :5173, proxying /api + /audio here) → GET / stays 404.
-_DASHBOARD_DIST = Path(__file__).resolve().parents[2] / "dashboard" / "dist"
 
 log = logging.getLogger("readback.server")
 
@@ -290,7 +285,7 @@ async def _run_read_job(
     await asyncio.to_thread(write_wav, str(audio_path), audio, synth.sample_rate)
     timings["write"] = time.monotonic() - t0
 
-    # 4b) Record the read in the library (powers the dashboard). A DB hiccup must
+    # 4b) Record the read in the library (powers /library and the Mac app). A DB hiccup must
     # never break playback, so this is best-effort + logged.
     try:
         rec = ReadRecord(
@@ -369,6 +364,18 @@ def create_app(cfg: Optional[Config] = None) -> FastAPI:
             "feed_picks": cfg.reader.feed_picks if cfg.reader.feeds else 0,
         }
 
+    @app.get("/api/voices/{voice}/sample")
+    async def api_voice_sample(voice: str):
+        """The reference clip behind a voice, so a client can preview it."""
+        try:
+            path = await asyncio.to_thread(sample_path_for, cfg.tts.csm, voice)
+        except Exception:
+            log.exception("voice sample unavailable")
+            path = None
+        if path is None or not Path(path).is_file():
+            raise HTTPException(status_code=404, detail="No sample for that voice.")
+        return FileResponse(path, media_type="audio/wav")
+
     @app.get("/api/feed")
     async def api_feed(limit: int = 0, refresh: int = 0):
         """Newest posts across the configured sites — the CLI's numbered picks.
@@ -398,7 +405,7 @@ def create_app(cfg: Optional[Config] = None) -> FastAPI:
     async def api_models():
         return await asyncio.to_thread(list_models, cfg.llm)
 
-    # ── Library (dashboard) ──────────────────────────────────────────────
+    # ── Library ──────────────────────────────────────────────────────────
     @app.get("/api/library")
     async def api_library(q: str = "", sort: str = "newest", limit: int = 20, offset: int = 0):
         sort = sort if sort in ("newest", "oldest") else "newest"
@@ -481,11 +488,5 @@ def create_app(cfg: Optional[Config] = None) -> FastAPI:
                 job_state["alive"] = False
             if job_task is not None and not job_task.done():
                 job_task.cancel()
-
-    # Serve the built Vue dashboard at / when present (registered last so the
-    # API/audio/ws routes above take precedence). Absent in dev → GET / stays 404.
-    if _DASHBOARD_DIST.is_dir():
-        app.mount("/", StaticFiles(directory=str(_DASHBOARD_DIST), html=True), name="dashboard")
-        log.info("serving dashboard from %s", _DASHBOARD_DIST)
 
     return app

@@ -1,4 +1,4 @@
-# Architecture — readback
+# Architecture — ReadBack
 
 How the pieces fit together and why. System-level companion to
 [CLAUDE.md](../CLAUDE.md) (implementation notes, gotchas, exact knobs) and
@@ -7,18 +7,19 @@ doubt, CLAUDE.md is authoritative.
 
 ## 1. What it is
 
-A fully **on-device**, terminal-first article reader. You hand the CLI a source —
+A fully **on-device** article reader. You hand the menu bar app or the CLI a source —
 a URL, an image, or a folder/glob of book scans; the server extracts the text,
 optionally summarizes it with a local LLM, synthesizes the whole thing offline
-with CSM-1B, and hands back an audio file the CLI plays via `afplay`. One server
-process (`readback`) with two clients: the **terminal CLI** (`src/cli/`, Bun +
-Ink, macOS) drives *live* reads over a WebSocket, and the **web dashboard**
-(`src/dashboard/`, Vue 3) replays *past* reads over plain REST.
+with CSM-1B, and hands back an audio file the client plays. One server
+process (`readback`) with two clients: the **Mac menu bar app** (`src/mac/`) and
+the **terminal CLI** (`src/cli/`, Bun + Ink, macOS). Both drive live reads over a
+WebSocket. The Mac app plays past reads straight from disk; the CLI lists them
+over REST.
 
 ```
 URL · image · scans ─▶ extract ─▶ [summary] ─▶ chunk ─▶ TTS (offline) ─▶ WAV ─▶ afplay
                     (trafilatura   (mlx-lm)          (CSM-1B / csm-mlx)     │
-                     / mlx-vlm)                                             └▶ library (SQLite) ─▶ dashboard replay
+                     / mlx-vlm)                                             └▶ library (SQLite) ─▶ replay
 ```
 
 Unlike the real-time voice assistant this project began as, synthesis is **batch,
@@ -26,16 +27,10 @@ not streaming**: there is no live turn to keep pace with, so the whole piece is
 synthesized up front. That removes audio-underrun and echo entirely and lets
 voice quality win over latency.
 
-**Generate once, replay many — and why generation is CLI-side.** The expensive
-half (the LLM summary pass + neural TTS) is a *heavy, occasional* task: it wants
-the Mac's GPU and unified memory, and you only run it when you actually want a
-new read — not every time you want to hear an old one. So readback splits the
-two halves deliberately. **Generation** is on-demand from the terminal (LLM + CSM
-on the Mac); **replay** is a separate, model-free path that only lists library
-rows and serves a finished WAV. This is why the dashboard can stay tiny (no
-WebSocket, no models) and why the split deploy is clean — a home Pi hosts the
-lightweight UI + audio while the Mac remains the only thing that needs the GPU
-(see §7).
+**Generate once, replay many.** The expensive half (the LLM summary pass and
+neural TTS) wants the Mac's GPU and unified memory, and runs only when you want a
+new read. Replay is a separate, model-free path: list library rows and play a
+finished WAV.
 
 ## 2. Process & concurrency model
 
@@ -126,7 +121,7 @@ responsive while a read job runs because all heavy work is pushed off it:
    step 0's cache key exact) is written to the SQLite **read library**
    (`library.py`, `reader.library_db`).
    Best-effort: a DB failure is logged, never breaks playback. This is what the
-   web dashboard lists and replays.
+   clients list and replay.
 
 ## 4. TTS engine (`src/readback/tts/`)
 
@@ -178,10 +173,8 @@ written back to `config.yaml`.
 ## 6. Server layer (`src/readback/server/`)
 
 - **Server** (`server.py`) — FastAPI. Serves `/ws`, `GET /api/config`,
-  `GET /api/models`, the read-library REST routes, and the generated audio under
-  `/audio/`. It additionally mounts the **built dashboard at `/`** when
-  `src/dashboard/dist` exists (registered last, so the API/audio/ws routes win);
-  in dev that dir is absent so `GET /` is 404 and Vite serves the SPA on :5173.
+  `GET /api/models`, `GET /api/voices/{voice}/sample`, the read-library REST routes, and the generated audio under
+  `/audio/`.
 - **Feed picks REST** — `GET /api/feed?limit=&refresh=` returns
   `{items:[{title, url, source, published}], count}`: the newest posts across
   `reader.feeds`, crawled live (`pipeline/feeds.py`) and TTL-cached in a
@@ -195,7 +188,7 @@ written back to `config.yaml`.
   client knows how many picks to render and key.
 - **Read library REST** — `GET /api/library?q=&sort=newest|oldest&limit=&offset=`
   returns a page `{items, total, limit, offset}` (limit capped 1–100, default 20;
-  the dashboard appends pages via "Load more"); `GET /api/library/{id}`,
+  the CLI loads more with `n`); `GET /api/library/{id}`,
   `DELETE /api/library/{id}` (deletes the row + its WAV). All wrap blocking
   sqlite in `asyncio.to_thread`.
 - **WS protocol** —
@@ -214,54 +207,28 @@ written back to `config.yaml`.
   - `done.timings` = `{model_load?, fetch, summarize, synthesize, write, total}`
     in seconds (1 dp) — server-side instrumentation the CLI shows as
     "Xs to generate".
-- **Terminal client** (`src/cli/`) — Bun + TypeScript + Ink; the sole consumer
+- **Terminal client** (`src/cli/`) — Bun + TypeScript + Ink; a consumer
   of the WS protocol. It health-checks `/api/config`, fetches `/api/models` for
   its `/model` picker, auto-spawns `readback` when no server is running (and
   kills it on exit only if it spawned it), and plays the finished WAV through
   `afplay`. Its WS client and player are singletons outside the React tree so
   re-renders never tear down the socket.
-- **Web dashboard** (`src/dashboard/`) — Vue 3 + Vite + TS; a *second*, separate
-  client that speaks **REST only** (not WS): lists/searches/sorts the read
-  library, replays each WAV via an HTML5 `<audio>`, and can delete reads. Built
-  to static files (served by the server at `/`, or by a Pi host — see §7).
+- **Mac menu bar app** (`src/mac/`) — SwiftUI, macOS 26. Library and playback need no server:
+  it works on `library.db` and the WAVs on disk, so it works with the server off.
+  It lists, searches, plays and deletes (mirroring `Library.delete`).
+  A schema change in `library.py` must be mirrored in `LibraryStore.swift`.
+  For new reads it sends the same `read` / `cancel` messages over `/ws` as the
+  CLI, and reads `/api/config`, `/api/feed` and `/api/voices/{voice}/sample`, attaching to a running server or
+  starting `.venv`'s. Quitting the app stops any ReadBack server, to free the models.
 
-## 7. Pi deployment (`scripts/`)
-
-The Mac is the sole generation host (CSM-1B + mlx-lm + mlx-vlm require MLX/Metal). A
-Raspberry Pi can serve as a network-accessible replay host:
-
-- **What runs on Pi** — the same FastAPI server, but TTS + LLM are never
-  invoked (no CLI connects to Pi). Pi serves: library REST
-  (`/api/library`, `/audio`), and the Vue dashboard (static `dist/`).
-- **Why no code changes** — all MLX-dependent imports (csm-mlx in `csm_engine.py`,
-  mlx-lm in `client.py`, mlx-vlm in `extract.py`) are lazy (inside function
-  bodies, not module-level), so the server imports and starts cleanly on Pi with
-  only `requirements-pi.txt` (excludes csm-mlx, mlx-lm, mlx-vlm).
-- **`scripts/deploy-pi.sh`** — builds the dashboard on Mac, rsyncs source +
-  `dist/` to Pi (excludes `venv/`, `config.yaml`, CLI/finetune/voice dirs), sets
-  up a venv with Pi-compatible deps, and starts/restarts the server via PM2.
-  PM2 is launched with `--cwd PI_PATH` so `config.yaml`'s relative reader paths
-  (`../readback-audio-db/`) resolve correctly regardless of PM2's default cwd.
-- **`scripts/sync-pi.sh`** — stops the Pi server (avoids SQLite lock), rsyncs
-  WAVs + the library DB from `readback-audio-db/` on Mac to Pi, then restarts.
-  **Incremental by default**: a `.last-sync` marker tracks the last successful
-  run; only WAVs created/modified since then are transferred (the DB is always
-  synced — it's small and rows may be deleted). Pass `--full` to force a full
-  sync with `--delete` (cleans orphaned WAVs on Pi).
-  Uses SSH keep-alive flags to survive large transfers over Wi-Fi.
-- **Config on Pi** — `config.pi.example.yaml` is copied to `config.yaml` on
-  first deploy only. Uses the same relative reader paths as Mac; no voices
-  section (wav files aren't synced). Pi config edits survive redeployment.
-- **Port** — Pi defaults to `:8080`; set `PI_PORT` in `.env` to change.
-
-## 8. Entry point (`src/readback/__main__.py`)
+## 7. Entry point (`src/readback/__main__.py`)
 
 `readback` parses args (`--host/--port/--model/--config`), loads `config.yaml`
 (resolved from the working directory by default), and boots uvicorn. The CLI
 spawns it with cwd = repo root so the bundled config and its relative
 `src/voice/` / `src/finetune/` paths resolve.
 
-## 9. Extension points
+## 8. Extension points
 
 - **New TTS engine** — implement the `Synthesizer` surface and branch on
   `tts.engine`.
@@ -274,5 +241,5 @@ spawns it with cwd = repo root so the bundled config and its relative
   slots in behind `fetch_source` and the rest (cache, REST, CLI keys) is
   unchanged. A pick is just a URL handed to the normal read pipeline.
 - **New client** — talk the WS protocol (live reads, like the CLI) or just the
-  REST library routes (replay past reads, like the dashboard); the server adds
+  REST library routes (replay past reads); the server adds
   no per-client code.
