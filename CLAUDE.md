@@ -1,9 +1,12 @@
-# readback — Project Context
+# ReadBack — Project Context
 
 An **offline article reader** for the Mac menu bar and the terminal. Paste a URL → fetch + extract the
 article → optionally summarize it with a local LLM → synthesize the whole thing
 with **CSM-1B** (Sesame, via `csm-mlx`) → play it in the terminal via `afplay`.
 All on-device on Apple Silicon. No cloud, no API keys.
+
+**Name:** written `ReadBack` where people read it; commands, paths, the package,
+bundle ID and Swift targets stay `readback` / `Readback`.
 
 **History:** this began as a real-time voice assistant (`local-tts`) and was
 **pivoted to an article reader in v0.8.0**, then **renamed to `readback`**. The
@@ -85,9 +88,9 @@ readback/
 │   ├── ARCHITECTURE.md        # system-level view
 │   ├── SETUP.md               # end-to-end setup guide
 │   ├── PLAN.md                # planning history (newest entry on top)
-│   └── media/                 # README screenshots, how-it-works.svg, wordmark.png
-│                              # (brand banner; regen: make_wordmark.py — keep in
-│                              # sync with the CLI banner in Header.tsx)
+│   └── media/                 # poster.png + icon.png (README), CLI screenshots,
+│                              # how-it-works.svg, wordmark.png (regen:
+│                              # make_wordmark.py — keep in sync with Header.tsx)
 │
 └── src/
     ├── finetune/              # LoRA fine-tune pipeline (README + transcribe.py + data/)
@@ -111,7 +114,7 @@ readback/
     │   ├── styles.css         # base stylesheet importing all token layers.
     │   └── _ds_bundle.js      # pre-built bundle of all components (bun build).
     ├── mac/                   # SwiftUI menu bar app (macOS 26): library, player, delete, new reads, feeds;
-    │                          # no server needed; quitting stops any server. ./build.sh → build/Readback.app; `swift test`.
+    │                          # no server needed; quitting stops any server. ./build.sh → build/ReadBack.app; `swift test`.
     │                          # Sources/ReadbackKit/{Models,Library,Playback,Server} (no UI, tested),
     │                          # Sources/Readback/{App,State,Theme,Views/…}. ⚠ Reads library.db
     │                          # directly, so a schema change in library.py must be mirrored in

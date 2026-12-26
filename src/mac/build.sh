@@ -1,10 +1,10 @@
 #!/bin/bash
-# Build Readback.app into src/mac/build/. Usage: ./build.sh [release|debug]
+# Build ReadBack.app into src/mac/build/. Usage: ./build.sh [release|debug]
 set -euo pipefail
 cd "$(dirname "$0")"
 CONFIG="${1:-release}"
 ROOT="$(cd ../.. && pwd)"
-APP="build/Readback.app"
+APP="build/ReadBack.app"
 
 swift build -c "$CONFIG"
 rm -rf "$APP"

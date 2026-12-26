@@ -49,7 +49,7 @@ Re-run `./install.sh` after pulling changes (the standalone binary is compiled).
 The menu bar app is built separately; `setup.sh` does not build it:
 
 ```bash
-src/mac/build.sh && open src/mac/build/Readback.app
+src/mac/build.sh && open src/mac/build/ReadBack.app
 ```
 
 It plays saved reads with the server off, and starts one from `.venv` for new reads
@@ -100,7 +100,7 @@ sf.write('/tmp/test.wav', np.asarray(s.synthesize('Hello from readback.'),dtype=
 Your settings live in **`config.yaml`**. `scripts/setup.sh` copies it from
 **`config.example.yaml`** on the first run and never overwrites it; by hand it's
 `cp config.example.yaml config.yaml`. It is gitignored, so your feeds, voices and
-paths stay on your machine. Without one, readback reads the example.
+paths stay on your machine. Without one, ReadBack reads the example.
 
 "Default" is the value in `config.example.yaml`, or the built-in one where the
 example leaves a key out.

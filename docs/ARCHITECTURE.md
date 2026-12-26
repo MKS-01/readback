@@ -1,4 +1,4 @@
-# Architecture — readback
+# Architecture — ReadBack
 
 How the pieces fit together and why. System-level companion to
 [CLAUDE.md](../CLAUDE.md) (implementation notes, gotchas, exact knobs) and
@@ -219,7 +219,7 @@ written back to `config.yaml`.
   A schema change in `library.py` must be mirrored in `LibraryStore.swift`.
   For new reads it sends the same `read` / `cancel` messages over `/ws` as the
   CLI, and reads `/api/config`, `/api/feed` and `/api/voices/{voice}/sample`, attaching to a running server or
-  starting `.venv`'s. Quitting the app stops any readback server, to free the models.
+  starting `.venv`'s. Quitting the app stops any ReadBack server, to free the models.
 
 ## 7. Entry point (`src/readback/__main__.py`)
 

@@ -36,7 +36,7 @@ public enum Wave {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "readback"
+        image.accessibilityDescription = "ReadBack"
         return image
     }
 

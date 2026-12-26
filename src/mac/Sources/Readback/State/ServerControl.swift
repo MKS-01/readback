@@ -76,7 +76,7 @@ enum ServerControl {
         let repo = URL(filePath: Bundle.main.object(forInfoDictionaryKey: "RBRepoDir") as? String ?? "")
         let python = repo.appending(path: ".venv/bin/python3")
         guard FileManager.default.isExecutableFile(atPath: python.path(percentEncoded: false)) else {
-            throw Failure(message: "Can’t find the readback server. Run scripts/setup.sh in the repo.")
+            throw Failure(message: "Can’t find the ReadBack server. Run scripts/setup.sh in the repo.")
         }
         let server = Process()
         server.executableURL = python

@@ -2,7 +2,7 @@
   <img src="docs/media/icon.png" alt="" width="96" height="96">
 </p>
 
-<h1 align="center">readback</h1>
+<h1 align="center">ReadBack</h1>
 
 <h3 align="center">Your reading list, read aloud on your Mac.</h3>
 
@@ -29,10 +29,10 @@
   <img src="docs/media/poster.png" alt="The Mac menu bar app: starting a new read, playing one with its transcript highlighted, and the library" width="900">
 </p>
 
-Give readback a link and it extracts the text, summarises it if you ask, and reads it aloud. Every read is saved,
+Give ReadBack a link and it extracts the text, summarises it if you ask, and reads it aloud. Every read is saved,
 so you can replay it later from the menu bar or the terminal.
 
-readback started as a terminal app. The Swift menu bar app was built later, on the same server and library.
+ReadBack started as a terminal app. The Swift menu bar app was built later, on the same server and library.
 
 - **Reads** articles, photos of a page, and whole folders of book scans.
 - **Full or summary:** the text as written, or a short spoken explanation of up to 250 words.
@@ -59,14 +59,14 @@ Needs macOS 26 and Swift 6.2.
 
 ```bash
 src/mac/build.sh
-open src/mac/build/Readback.app
+open src/mac/build/ReadBack.app
 ```
 
 - **New read:** press ⌘V, drop a link, page photo or folder, or press **+**. Pick full or summary and a voice.
 - **Library:** search, play and delete saved reads. Media keys and Control Center work.
 - **Picks:** new posts from the blogs you follow; `1` to `9` reads one.
 
-Playing needs no server; the app starts one for new reads. Quitting the app stops any readback server, including one
+Playing needs no server; the app starts one for new reads. Quitting the app stops any ReadBack server, including one
 the terminal app is using. More: [`src/mac/README.md`](src/mac/README.md).
 
 ## Terminal app
@@ -100,7 +100,7 @@ reader:
 ```
 
 A pick is read as a summary. Picks take turns between your sites, and a post you have heard drops off the list.
-Sites without RSS work too: readback reads the links on the blog's index page.
+Sites without RSS work too: ReadBack reads the links on the blog's index page.
 
 ## Voices and models
 
@@ -114,7 +114,7 @@ All settings: [`docs/SETUP.md`](docs/SETUP.md#configuration).
 ## How it works
 
 <p align="center">
-  <img src="docs/media/how-it-works.svg" alt="A link, photo or book scan goes to the readback server on your Mac, which extracts the text, optionally summarises it, and speaks it. The audio is saved in a library that the menu bar app and the terminal app play from.">
+  <img src="docs/media/how-it-works.svg" alt="A link, photo or book scan goes to the ReadBack server on your Mac, which extracts the text, optionally summarises it, and speaks it. The audio is saved in a library that the menu bar app and the terminal app play from.">
 </p>
 
 The pipeline, server API and design choices are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).

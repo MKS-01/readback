@@ -1,6 +1,6 @@
 ---
 name: upgrade-deps
-description: Upgrade Python, JS, and system dependencies across the project. Use when the user says "upgrade deps", "update packages", "bump dependencies", or wants to move to a newer Python/Bun/package version. Covers pyproject.toml, requirements-ci.txt, CLI (Bun/Ink), CI matrix, and setup.sh.
+description: Upgrade Python, JS, and system dependencies across the project. Use when the user says "upgrade deps", "update packages", "bump dependencies", or wants to move to a newer Python/Bun/package version. Covers pyproject.toml, requirements-ci.txt, CLI (Bun/Ink), CI matrix, the Swift menu bar app, and setup.sh.
 ---
 
 # Dependency upgrade — readback
@@ -141,15 +141,22 @@ cd src/cli && bun install && bun tsc --noEmit
 
 ## Layer 5 — CI workflow actions
 
-Check `.github/workflows/ci.yml` and `pages.yml` for pinned action versions:
+Check `.github/workflows/ci.yml` for pinned action versions:
 
 ```bash
-grep 'uses:' .github/workflows/*.yml
+grep 'uses:' .github/workflows/ci.yml
 ```
 
-Bump `actions/checkout`, `actions/setup-python`, `actions/upload-pages-artifact`,
-`actions/deploy-pages` to their latest `@v*` tags. These are safe to bump — they
-follow semver.
+Bump `actions/checkout`, `actions/setup-python` and `test-summary/action` to their
+latest `@v*` tags.
+
+## Layer 6 — Mac app (Swift)
+
+No third-party packages. After a Swift or Xcode update:
+
+```bash
+cd src/mac && swift test && ./build.sh
+```
 
 ## Post-upgrade checklist
 
@@ -158,6 +165,7 @@ After any layer:
 - [ ] `python -m pytest` passes
 - [ ] `readback` boots and serves `/api/config`
 - [ ] CLI: `bun tsc --noEmit` clean in `src/cli/`
+- [ ] Mac app: `swift test` passes in `src/mac/`
 - [ ] No version pins conflict between `pyproject.toml` and `requirements-ci.txt`
 
 If the upgrade touches the Python version or a core dep (mlx, csm-mlx, fastapi),

@@ -1,6 +1,6 @@
 ---
 name: doc-sync
-description: Sync the project docs after a change lands. Use at the end of any feature, fix, or refactor — when the user says "update the docs", "doc update", or when code changes are finished and the docs haven't been touched. Maps the diff to the right doc surfaces (CLAUDE.md, README.md, docs/ARCHITECTURE.md, src/cli/README.md, docs/PLAN.md, version anchors, WS protocol docstring) and updates only what the change actually touched.
+description: Sync the project docs after a change lands. Use at the end of any feature, fix, or refactor — when the user says "update the docs", "doc update", or when code changes are finished and the docs haven't been touched. Maps the diff to the right doc surfaces (CLAUDE.md, README.md, docs/ARCHITECTURE.md, src/cli/README.md, docs/PLAN.md, version anchors, WS protocol docstring, src/mac/README.md) and updates only what the change actually touched.
 ---
 
 # Doc sync — keep readback's docs honest after a change
@@ -43,7 +43,7 @@ Always check, regardless of area:
 
 ## 3. Version (only when releasing)
 
-A release bumps **all four anchors together**:
+A release bumps **all three anchors together**:
 `pyproject.toml`, `src/readback/__init__.py`,
 `src/cli/package.json` — then update the **Version section at the bottom of
 CLAUDE.md** (one line for the new version, condense the older notes). The CLI

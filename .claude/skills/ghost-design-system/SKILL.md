@@ -1,16 +1,13 @@
 ---
 name: ghost-design-system
-description: "readback's Ghost design system: color tokens, typography, layout, motion, and component patterns shared across all three surfaces (CLI, dashboard, landing page). Use when adding or modifying any visual element — ensures consistency across platforms."
+description: "readback's Ghost design system: color tokens, typography, layout, motion, and component patterns shared across the CLI and landing page, with the Mac app's exception. Use when adding or modifying any visual element — ensures consistency across platforms."
 ---
 
 # Ghost Design System
 
-readback's visual identity across all three surfaces. The name comes from the
+readback's visual identity across the CLI and the landing page. The name comes from the
 palette — near-white on near-black, with a single blue accent. Everything is
 monospace. Everything is dark. The same tokens, the same feel.
-
-⚠ The web dashboard was removed. Dashboard values below are historical and still
-match the landing page.
 
 **Use this skill** when adding or changing any visual element. It is the
 single source of truth for what the correct color, font, spacing, or motion
@@ -26,8 +23,8 @@ and interaction decisions — this skill gives you the _concrete values_.
 | **CLI** | Bun + Ink (React for terminals) | `src/cli/src/theme.ts` |
 | **Landing page** | Vanilla HTML/CSS/JS | `shared/project.css` and `sites/readback/index.html` in the `mksbrew` monorepo (not this repo — deployed at mksbrew.dev/hacks/readback/) |
 
-The CLI's `theme.ts` is the origin — the web surfaces mirror its hex values
-into CSS custom properties. When a token changes, update all three.
+The CLI's `theme.ts` is the origin — the landing page mirrors its hex values
+into CSS custom properties. When a token changes, update both.
 
 ---
 
@@ -54,12 +51,8 @@ into CSS custom properties. When a token changes, update all three.
   buttons, active states) and identity (wordmark "BACK", version number).
 - **Never use accent for body text.** It's a signal, not a reading color.
 - **Active/selected states** use accent-on-bg: `rgba(77, 163, 255, 0.08)`
-  background + accent text/border. The dashboard's `.sort button.on` and
-  `.btn-accent` both follow this pattern.
-- **Hover** on the landing page uses `--accent-hi` (`#6cb4ff`); the
-  dashboard uses plain `--accent`. Don't introduce `accent-hi` to the
-  dashboard — its surfaces are smaller and the extra brightness reads as
-  noise.
+  background + accent text/border.
+- **Hover** on the landing page uses `--accent-hi` (`#6cb4ff`).
 
 ### Semantic mapping
 
@@ -84,8 +77,8 @@ Default glass is the canvas colour at about 82% over the menu bar window's own
 blur material, with a faint top sheen and a bright top edge; the user can slide it to Solid or Clear, and
 Reduce Transparency forces Solid. Reads have no images: every read's
 artwork is the same nine-bar wave in accent blue on the raised grey. That wave
-(`ReadbackKit/Models/Wave.swift`) is also the menu bar glyph, the app icon; don't use SF Symbols `waveform` for the mark. Icon buttons have no outline. Errors are `#ff5d5d`, as in Ghost. List rows are roomy: about 13px above and
-below, 5px between title and metadata. CLI and web surfaces stay Ghost.
+(`ReadbackKit/Models/Wave.swift`) is also the menu bar glyph and the app icon; don't use SF Symbols `waveform` for the mark. Icon buttons have no outline. Errors are `#ff5d5d`, as in Ghost. List rows are roomy: about 13px above and
+below, 5px between title and metadata. The CLI and landing page stay Ghost.
 
 ---
 
@@ -95,7 +88,7 @@ below, 5px between title and metadata. CLI and web surfaces stay Ghost.
 
 | Role | Family | Weights | Where |
 |---|---|---|---|
-| **Body / code** | IBM Plex Mono | 400, 500, 600 (+ 400i) | All text — dashboard, landing page |
+| **Body / code** | IBM Plex Mono | 400, 500, 600 (+ 400i) | All landing-page text |
 | **Display / wordmark** | Martian Mono | 500, 700 | Section headers, wordmark text, kickers, subtitle |
 | **Terminal** | System mono (via Ink) | — | CLI inherits the terminal's font |
 
@@ -103,7 +96,7 @@ below, 5px between title and metadata. CLI and web surfaces stay Ghost.
 font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 ```
 
-Both web surfaces load identical Google Fonts imports:
+The landing page loads them from Google Fonts:
 ```html
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wght@500;700&display=swap" rel="stylesheet">
 ```
@@ -124,8 +117,7 @@ Both web surfaces load identical Google Fonts imports:
 ### Line height
 
 Body: `1.7` (generous for readability in mono). Transcript: `1.75`. Titles:
-`1.3–1.4`. These are consistent across dashboard and landing page.
-
+`1.3–1.4`. 
 ---
 
 ## Wordmark
@@ -136,10 +128,9 @@ The wordmark is "readback" split: **READ** in `--text` (white), **BACK** in
 | Surface | Implementation |
 |---|---|
 | CLI | Half-block Unicode art in `Header.tsx` — two rows of `█▀ ▄` glyphs |
-| Dashboard | HTML text: `<span>READ</span><span class="accent">BACK</span>` in Martian Mono 700 |
-| Landing page | PNG wordmark (`docs/media/wordmark.png`) generated by `make_wordmark.py` — keep in sync with CLI banner |
+| Landing page | PNG wordmark, generated by `docs/media/make_wordmark.py` — keep in sync with the CLI banner |
 
-**Version** renders next to/below the wordmark in `--accent` blue: `v3.5.0`.
+**Version** renders next to/below the wordmark in `--accent` blue: `v4.5.0`.
 
 ---
 
@@ -149,7 +140,6 @@ The wordmark is "readback" split: **READ** in `--text` (white), **BACK** in
 
 | Surface | Max width | Padding |
 |---|---|---|
-| Dashboard | `820px` | `56px 24px 72px` (mobile: `40px 16px 56px`) |
 | Landing page | `760px` | `64px 24px 48px` (mobile: `44px 24px`) |
 | CLI | Terminal width (typically 80–120 cols) | `paddingX={1} paddingY={1}` (Ink) |
 
@@ -162,7 +152,7 @@ Use multiples of **4px** for spacing. Common values: 6, 8, 12, 14, 16, 20,
 ### Border radius
 
 `--radius: 8px` — used on cards, inputs, buttons, feature boxes, image
-frames, play buttons. Consistent across dashboard and landing page. Don't use
+frames, play buttons. Don't use
 sharp corners (0) or pill shapes (999px) except for the seek knob (50% =
 circle).
 
@@ -170,8 +160,6 @@ circle).
 
 No shadows. Depth is communicated through background tiers:
 `--bg` (deepest) → `--panel` (elevated) → `--line` (border/separator).
-The active card in the dashboard adds `box-shadow: inset 2px 0 0 var(--accent)`
-as a left-edge accent stripe — the only shadow-like effect in the system.
 
 ---
 
@@ -195,15 +183,11 @@ custom curves without good reason.
 |---|---|---|
 | Button/press feedback | 120–160ms | `--ease-out` |
 | Color/border transitions | 150ms | `--ease-out` |
-| Card entrance (staggered) | 280ms + `--i * 40ms` | `--ease-out` |
-| Accordion (player panel) | 280ms | `--ease-drawer` |
-| Slide delete (card-leave) | 200ms | `--ease-out` |
 | Scroll reveal (landing) | 600ms | `--ease-out` |
 | Feature print-in (landing) | 400ms + `--i * 70ms` | `--ease-out` |
 
-### Stagger cap
+### Stagger
 
-Dashboard card entrances cap at `--i: 8` so a 20-item page doesn't drag.
 Landing feature rows use `--i: 0–5` (6 items).
 
 ### Press feedback
@@ -215,13 +199,13 @@ Play buttons: `scale(0.95)`. Regular buttons: `scale(0.97–0.99)`.
 
 `prefers-reduced-motion` is **gentle, not zero**: keep opacity fades (card
 entrance, loading pulse, caret blink, scroll reveal); drop movement (slide,
-accordion height, press scale, sway). Both web surfaces implement this.
+press scale, sway).
 
 ---
 
 ## Background texture
 
-Both web surfaces share a faint scanline overlay:
+The landing page has a faint scanline overlay:
 ```css
 background-image: repeating-linear-gradient(
   0deg, transparent 0 2px, rgba(255, 255, 255, 0.012) 2px 4px);
@@ -232,27 +216,18 @@ Applied to `body`. The CLI gets its texture from the terminal emulator.
 
 ## Component patterns
 
-### Cards (dashboard)
-
-```
-.cards  — flex column, gap 1px, --line background (gap = divider), --radius
-.card   — --bg background, 20px 22px padding
-.active — --panel background + inset accent stripe
-```
-
 ### Buttons
 
 | Variant | Border | Text | Background | Where |
 |---|---|---|---|---|
-| Ghost (default) | `--line` | `--text` | none | Load more, sort, nav |
+| Ghost (default) | `--line` | `--text` | none | Nav |
 | Accent | `--accent` | `--accent` | `rgba(77,163,255,0.07)` | Primary CTA, active play |
 | Destructive | none | `--dim` → `--red` on hover/confirm | none | Delete |
 
 ### Play button
 
 40–42px square, `--radius`, `--accent` border + text. On active/playing:
-filled accent background with `--bg` text. All three surfaces use this
-pattern.
+filled accent background with `--bg` text. 
 
 ### Input / search
 
@@ -261,15 +236,13 @@ pattern.
 
 ### Progress / seek bar
 
-Rail: `--line` (3px height). Fill: `--accent`. Knob (dashboard): 8px circle,
-`--accent`, `border-radius: 50%`. CLI: `━` (filled, accent) + `─` (unfilled,
+Rail: `--line` (3px height). Fill: `--accent`. CLI: `━` (filled, accent) + `─` (unfilled,
 dim).
 
 ### Transcript (karaoke)
 
-Spoken words: `--accent`. Unspoken: `--dim`. Both CLI and dashboard use
-char-count-proportional timing. The CLI wraps manually (ink ANSI bug); the
-dashboard uses CSS wrapping.
+Spoken words: `--accent`. Unspoken: `--dim`. Timing is proportional to character
+count. The CLI wraps manually (ink ANSI bug).
 
 ---
 
@@ -277,8 +250,8 @@ dashboard uses CSS wrapping.
 
 When changing any visual element, verify consistency:
 
-- [ ] **Color** — hex matches across `theme.ts`, `styles.css`, `style.css`
-- [ ] **Font** — same Google Fonts import in both `index.html` files
+- [ ] **Color** — hex matches across `theme.ts` and the landing page's CSS
+- [ ] **Font** — the landing page's Google Fonts import is unchanged
 - [ ] **Wordmark** — "READ" white + "BACK" blue, version in accent
 - [ ] **Radius** — 8px everywhere (no sharp cards, no pills)
 - [ ] **Curves** — only `--ease-out` and `--ease-drawer`
@@ -287,9 +260,8 @@ When changing any visual element, verify consistency:
 
 When adding a **new token** (color, curve, size):
 1. Add to `theme.ts` (CLI source of truth)
-2. Add to `styles.css` (dashboard `:root`)
-3. Add to `style.css` (landing page `:root`, in the `mksbrew` monorepo)
-4. Document in this skill
+2. Add to the landing page `:root`, in the `mksbrew` monorepo
+3. Document in this skill
 
 ---
 

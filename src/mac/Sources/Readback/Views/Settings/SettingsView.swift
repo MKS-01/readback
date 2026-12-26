@@ -50,7 +50,7 @@ struct SettingsView: View {
             }
             keys
             Button { NSApp.terminate(nil) } label: {
-                Text("Quit readback").foregroundStyle(Theme.accent)
+                Text("Quit ReadBack").foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity, minHeight: 32)
                     .contentShape(.rect)
             }
