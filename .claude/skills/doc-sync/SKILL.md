@@ -24,11 +24,11 @@ opening any doc.
 |---|---|
 | anything user-visible (commands, UI, flags, config keys) | `README.md` (user-facing tone, menu bar app first) |
 | `src/mac/` | `src/mac/README.md` + `docs/ARCHITECTURE.md` §6 |
-| `src/cli/` | `src/cli/README.md` + the CLI section of `CLAUDE.md` |
+| `src/cli/` | `src/cli/README.md` + `.claude/rules/cli.md` |
 | `src/readback/server/server.py` WS messages or endpoints | the **WS protocol docstring** at the top of `server.py` + `docs/ARCHITECTURE.md` if the pipeline/extension points moved |
-| `readback/` internals (engine, reader, llm, config) | the matching **Critical Implementation Notes** section of `CLAUDE.md` — implementation notes, gotchas, exact knobs |
+| `readback/` internals (engine, reader, llm, config) | the matching file in `.claude/rules/` — implementation notes, gotchas, exact knobs |
 | pipeline shape, concurrency model, new client/extension point | `docs/ARCHITECTURE.md` |
-| `config.yaml` schema (`config.py`) | `CLAUDE.md` Config section + `README.md` if users set it |
+| `config.yaml` schema (`config.py`) | `.claude/rules/config.md` + `README.md` if users set it |
 | `src/finetune/` or voice workflow | `src/finetune/README.md` / `.claude/skills/csm-voice` |
 | Project structure (new modules/dirs) | the **tree in CLAUDE.md** Project Structure |
 
@@ -46,7 +46,7 @@ Always check, regardless of area:
 A release bumps **all three anchors together**:
 `pyproject.toml`, `src/readback/__init__.py`,
 `src/cli/package.json` — then update the **Version section at the bottom of
-CLAUDE.md** (one line for the new version, condense the older notes). The CLI
+CLAUDE.md** (the current version only; move the old note to the version notes at the end of `docs/PLAN.md`). The CLI
 banner reads its version from `src/cli/package.json`; remind the user that the
 standalone binary needs `src/cli/install.sh` re-run to pick it up.
 
@@ -54,17 +54,17 @@ Don't bump unless the user asked for a release.
 
 ## 4. House style
 
-- **CLAUDE.md** is for the next agent: terse, gotcha-dense, exact file paths
+- **CLAUDE.md** and `.claude/rules/` are for the next agent: terse, gotcha-dense, exact file paths
   and knob names, ⚠ for traps. No marketing.
 - **README.md** is for users: what it does and how to run it; keep the
   plain voice of the existing text.
 - **docs/ARCHITECTURE.md** is the system view: pipeline, concurrency, extension
-  points — no implementation minutiae (those live in CLAUDE.md).
+  points — no implementation minutiae (those live in `.claude/rules/`).
 - Keep removed-feature hygiene: if something was deleted, delete its doc
   mentions too (this repo has a history of stale voice-assistant references —
   don't add to it).
 
 ## 5. Done check
 
-One pass at the end: `grep -rn "<old name/command/default>" *.md src/cli/*.md docs/*.md`
+One pass at the end: `grep -rn "<old name/command/default>" *.md .claude/rules/*.md src/cli/*.md docs/*.md`
 returns nothing stale, and `docs/PLAN.md`'s top entry status matches reality.

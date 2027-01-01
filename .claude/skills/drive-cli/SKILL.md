@@ -215,6 +215,6 @@ ps aux | grep afplay | grep -v grep
 ## 6. What this skill does NOT cover
 
 - **Audio quality** (buffer artifacts, pops, silence gaps) — requires human ears.
-- **Server pipeline** (extract, summarize, synthesize) — read `CLAUDE.md` (server pipeline) and the server log.
+- **Server pipeline** (extract, summarize, synthesize) — read `.claude/rules/server.md` and `pipeline.md` and the server log.
 - **REST library** — no tmux needed (`curl` the REST API).
 - **Resize behavior** — tmux `resize-pane` can test this but it's fragile with Ink.
