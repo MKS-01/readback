@@ -24,6 +24,7 @@ readback/web/frontend/vite.config.d.ts
 .claude/*
 # …but keep checked-in Claude Code skills (shared project workflows).
 !.claude/skills/
+!.claude/rules/
 
 # --- Local state & secrets ---
 .env

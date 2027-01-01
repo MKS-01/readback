@@ -1,9 +1,10 @@
 # Architecture — ReadBack
 
 How the pieces fit together and why. System-level companion to
-[CLAUDE.md](../CLAUDE.md) (implementation notes, gotchas, exact knobs) and
+[CLAUDE.md](../CLAUDE.md) and [.claude/rules/](../.claude/rules) (implementation notes,
+gotchas, exact knobs) and
 [README.md](../README.md) (user-facing). When a specific threshold or flag is in
-doubt, CLAUDE.md is authoritative.
+doubt, those notes are authoritative.
 
 ## 1. What it is
 

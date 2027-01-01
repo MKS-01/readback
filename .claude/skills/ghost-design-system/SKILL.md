@@ -269,7 +269,7 @@ When adding a **new token** (color, curve, size):
 
 ```
 src/cli/src/theme.ts          ← origin
-CLAUDE.md                     ← CLI section (Ghost palette description)
+.claude/rules/cli.md          ← Prefs bullet (Ghost palette description)
 ```
 
 The landing page (`sites/readback/style.css` in `mksbrew`) should also be
